@@ -1,5 +1,6 @@
 import * as THREE from 'three'
-import { poseFor } from './layouts'
+import { accentIndex } from '../../lib/accent'
+import { EDGE, SPACING, poseFor } from './layouts'
 import { ACCENTS, D, H, W, createKit, createTape, setGlass } from './tapeCase'
 import { woodTexture } from './textures'
 
@@ -50,6 +51,7 @@ export default class ShelfScene {
     this.focusSlot = this.firstSlot
     this.scroll = this.scrollTo = this.focusSlot
     this.resize()
+    this.view = this.viewTarget()
     for (const tape of this.tapes) {
       Object.assign(tape.pose, this.targetPose(tape))
       // Tapes rise into place on first load
@@ -76,7 +78,7 @@ export default class ShelfScene {
     // Narrow strips: they slide across a cover as streaks instead of
     // flooding the whole face at once
     box('#fff4e6', 7, 5, 1.2, 0, 7, 3)
-    box('#a78bfa', 4, 0.5, 7, -7, 1, 3)
+    box('#a78bfa', 2, 0.5, 7, -7, 1, 3)
     box('#ff6b35', 3, 0.4, 6, 7, 0, 2)
     box('#ffffff', 2.4, 0.22, 7, 3.4, 1, 7)
     box('#ffffff', 1.6, 0.1, 7, 4.1, 1, 6.8)
@@ -96,18 +98,18 @@ export default class ShelfScene {
     key.shadow.normalBias = 0.015
     key.shadow.radius = 4
     const left = new THREE.DirectionalLight(0xa78bfa, 0.6)
-    left.position.set(-6, 1, 3)
+    left.position.set(-6, 6, 1.5) // high, so its glare never lands on a spine
     this.scene.add(key, left, new THREE.AmbientLight(0xc9b8ff, 0.35))
   }
 
   buildTapes(episodes) {
     const pad = Math.max(0, MIN_TAPES - episodes.length)
-    const before = Math.ceil(pad / 2)
-    this.firstSlot = before
-    this.lastSlot = before + episodes.length - 1
+    // Episodes fill the shelf from the left; blanks wait at the right
+    this.firstSlot = 0
+    this.lastSlot = episodes.length - 1
     this.tapes = Array.from({ length: episodes.length + pad }, (_, slot) => {
-      const i = slot - before
-      const tape = createTape(this.kit, episodes[i] ?? null, ACCENTS[((i % 6) + 6) % 6], slot)
+      const episode = episodes[slot] ?? null
+      const tape = createTape(this.kit, episode, episode && ACCENTS[accentIndex(episode)], slot)
       tape.pose = { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0 }
       tape.lift = 0
       tape.wait = 0
@@ -256,6 +258,7 @@ export default class ShelfScene {
       else {
         this.scrollTo = clamp(this.scrollTo - dx * 0.011, this.firstSlot - 0.4, this.lastSlot + 0.4)
         this.hover(null)
+        this.reportFocus(clamp(Math.round(this.scrollTo), this.firstSlot, this.lastSlot))
         this.wake()
       }
     })
@@ -312,8 +315,16 @@ export default class ShelfScene {
     this.openZ = Math.max(3.1, 2.85 / this.camera.aspect) / view
   }
 
+  // The row starts at the left edge of the screen, and only slides once the
+  // tape in focus passes the middle.
+  viewTarget() {
+    const half = (this.cameraZ * this.camera.aspect) * Math.tan((FOV * Math.PI) / 360)
+    const fits = (half - EDGE[this.layout]) / SPACING[this.layout]
+    return Math.max(this.scroll, clamp(fits, 0, (this.tapes.length - 1) / 2))
+  }
+
   targetPose(tape) {
-    const pose = poseFor(tape.layout, tape.slot - this.scroll, tape.lift, this.still ? 0 : this.time)
+    const pose = poseFor(tape.layout, tape.slot - this.view, tape.slot - this.scroll, tape.lift, this.still ? 0 : this.time)
     pose.y += 0.12
     return pose
   }
@@ -329,6 +340,7 @@ export default class ShelfScene {
     }
     this.time += dt
     this.scroll = ease(this.scroll, this.scrollTo, 8)
+    this.view = ease(this.view, this.viewTarget(), 8)
     this.heroMix = ease(this.heroMix, this.selected ? 1 : 0, 5)
 
     for (const tape of this.tapes) {

@@ -2,6 +2,9 @@ import { motion } from 'framer-motion'
 import ArchiveShelf from '../components/ArchiveShelf'
 import { episodes } from '../data/episodes'
 
+// The shelf runs 001, 002, 003… from the left
+const shelfOrder = [...episodes].sort((a, b) => a.id - b.id)
+
 export default function ArchivePage() {
   return (
     <motion.div
@@ -16,7 +19,7 @@ export default function ArchivePage() {
       }}
     >
       <h1 className="archive-heading">{'// THE ARCHIVE'}</h1>
-      <ArchiveShelf episodes={episodes} />
+      <ArchiveShelf episodes={shelfOrder} />
     </motion.div>
   )
 }

@@ -1,4 +1,5 @@
 import CassetteTape from './CassetteTape'
+import { accentIndex } from '../lib/accent'
 
 export default function FlatShelf({ episodes }) {
   return (
@@ -55,7 +56,7 @@ function ShelfRow({ episodes, startIndex }) {
             key={ep.id}
             episode={ep}
             isNewest={startIndex === 0 && i === 0}
-            index={startIndex + i}
+            index={accentIndex(ep)}
           />
         ))}
 

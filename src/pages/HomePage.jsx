@@ -4,6 +4,7 @@ import FlatHome from '../components/FlatHome'
 import { COMPANIES } from '../data/companies'
 import { episodes } from '../data/episodes'
 import { asset } from '../lib/asset'
+import { leaveFrame } from '../lib/handoff'
 import '../components/ArchiveShelf.css'
 import './HomePage.css'
 
@@ -14,15 +15,22 @@ export default function HomePage() {
   const leavingRef = useRef(false)
   const [status, setStatus] = useState('loading') // loading | ready | failed
   const [leaving, setLeaving] = useState(false)
+  const [fading, setFading] = useState(false)
 
   const explore = useCallback(async () => {
     if (leavingRef.current) return
     leavingRef.current = true
     setLeaving(true)
     const scene = sceneRef.current
-    const fade = new Promise((resolve) => setTimeout(resolve, scene && !scene.still ? 1500 : 350))
-    if (scene && !scene.still) await Promise.race([scene.explore(), fade])
-    await fade
+    if (scene && !scene.still) {
+      // Zoom into the bookcase, then let the archive pick up from that frame
+      await scene.explore()
+      if (scene.disposed) return
+      leaveFrame(scene.snapshot())
+    } else {
+      setFading(true)
+      await new Promise((resolve) => setTimeout(resolve, 350))
+    }
     navigate('/archive')
   }, [navigate])
 
@@ -53,7 +61,7 @@ export default function HomePage() {
         })
         sceneRef.current = scene
         setStatus('ready')
-        // Have the archive ready for when the TV is entered
+        // Have the archive ready for when the bookcase is reached
         import('../components/shelf3d/ShelfScene').catch(() => {})
       } catch (error) {
         console.warn('3D home unavailable, showing the flat page instead.', error)
@@ -84,7 +92,7 @@ export default function HomePage() {
           <button type="button" className="is-primary" onClick={explore}>{'> EXPLORE'}</button>
         </div>
       </div>
-      <div className="home-cut" />
+      <div className={`home-cut ${fading ? 'is-on' : ''}`} />
     </main>
   )
 }

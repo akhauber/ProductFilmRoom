@@ -51,3 +51,19 @@ export const poseFor = (layout, t, f, lift) => poses[layout](t, f, lift)
 export const SPACING = { shelf: 0.46, skewed: 0.74, arc: 0.8 }
 // Room the first tape needs so the edge of the screen never crops it
 export const EDGE = { shelf: 1.12, skewed: 1.95, arc: 1.65 }
+
+// ── Camera ──────────────────────────────────────────────────────────────────
+// Shared with the home page, whose zoom ends exactly where the archive begins.
+export const FOV = 30
+export const VIEW = 2 * Math.tan((FOV * Math.PI) / 360) // visible height per unit of distance
+export const CAMERA_Y = 0.35
+export const TAPE_Y = 0.12
+export const MIN_TAPES = 13 // blanks pad the row until there are this many episodes
+
+export const cameraDistance = (aspect) => Math.max(7.6, 3.1 / aspect / VIEW)
+
+// Which slot sits mid-screen when the row is lined up with the left edge
+export const firstView = (layout, aspect, count) => {
+  const half = (cameraDistance(aspect) * aspect * VIEW) / 2
+  return Math.min(Math.max((half - EDGE[layout]) / SPACING[layout], 0), (count - 1) / 2)
+}

@@ -2,7 +2,7 @@
   position: fixed;
   inset: 0;
   min-height: 0;
-  background: var(--bg-base);
+  background: #0c0612;
 }
 
 .home-stage {
@@ -31,21 +31,29 @@
 .home .shelf-caption { align-items: center; transition: opacity 250ms ease; }
 .home.is-leaving .shelf-caption { opacity: 0; }
 
-/* Static dissolves into the archive's background as the camera lands */
+/* Plain fade for reduced motion, or if Explore is pressed before 3D loads */
 .home-cut {
   position: absolute;
   inset: 0;
   background: var(--bg-base);
   opacity: 0;
   pointer-events: none;
+  transition: opacity 300ms ease;
 }
-.home.is-leaving .home-cut { opacity: 1; transition: opacity 400ms ease 1050ms; }
+.home-cut.is-on { opacity: 1; }
+
+.home-stage::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 200px;
+  background: linear-gradient(transparent, rgba(12, 5, 20, 0.88));
+  pointer-events: none;
+  transition: opacity 400ms ease;
+}
+.home.is-leaving .home-stage::after { opacity: 0; }
 
 @media (max-width: 860px) {
   .home p { font-size: 10px; text-align: center; }
   .home .shelf-caption { align-items: stretch; bottom: 28px; gap: 18px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .home.is-leaving .home-cut { transition: opacity 300ms ease; }
 }

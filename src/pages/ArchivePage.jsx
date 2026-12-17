@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion'
 import ArchiveShelf from '../components/ArchiveShelf'
 import { episodes } from '../data/episodes'
+import { peekFrame } from '../lib/handoff'
 
 // The shelf runs 001, 002, 003… from the left
 const shelfOrder = [...episodes].sort((a, b) => a.id - b.id)
@@ -8,7 +9,7 @@ const shelfOrder = [...episodes].sort((a, b) => a.id - b.id)
 export default function ArchivePage() {
   return (
     <motion.div
-      initial={{ opacity: 0 }}
+      initial={peekFrame() ? false : { opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.3 }}
       style={{

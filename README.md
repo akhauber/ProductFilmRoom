@@ -26,19 +26,22 @@ spine (`spineTitle`), cover (`coverPath` or `graphicPath`, `title`, `subtitle`),
 
 `src/components/home3d/`
 
-- `RoomScene.js`: camera, lights and the fly-in
-- `props.js`: TV, VCR, tapes and basketball
+- `RoomScene.js`: camera, lights and the zoom into the bookcase
+- `props.js`: TV, cart, VCRs, lamps and basketball
 - `screen.js`: the title card, static and episode artwork on the TV
-- `stickers.js`: the drifting logos, listed in `src/data/companies.js`
+- `walls.js`: panelling, carpet and the pinned logos, listed in `src/data/companies.js`
 
 ## The 3D shelf
 
 `src/components/shelf3d/`
 
 - `layouts.js`: Shelf, Skewed and Arc, one small function each
+- `bookcase.js`: the bookcase, shared with the home page
 - `tapeCase.js`: the case, cassette and plastic
 - `textures.js`: printed labels, covers and wear
 - `hologram.js`: the rainbow seal
-- `ShelfScene.js`: movement, dragging and the close-up. `MIN_TAPES` sets how many blank tapes pad the row.
+- `ShelfScene.js`: movement, dragging and the close-up
+
+`MIN_TAPES` in `layouts.js` sets how many blank tapes pad the row.
 
 Browsers without WebGL get the original flat home page and shelf.

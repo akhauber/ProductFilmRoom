@@ -1,7 +1,7 @@
-// Companies whose logos float around the home page.
+// Companies whose logos are pinned to the wall on the home page.
 // To add one: drop the logo in /public/logos/ and add a line here.
 // pad = breathing room around the logo in px at 90px wide.
-// dark = the logo has white parts, so its 3D sticker gets dark paper.
+// dark = the logo has white parts, so its pinned sheet gets dark paper.
 // invert = the logo is black, so the flat home page flips it to white.
 export const COMPANIES = [
   { name: 'RAMP',        color: '#ccff00', logoPath: '/logos/ramp.png',         pad: 4  },

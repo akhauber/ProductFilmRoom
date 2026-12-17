@@ -9,6 +9,29 @@
   position: absolute;
   inset: 0;
 }
+/* The home page's last frame, held until the tapes are ready behind it */
+.shelf-backdrop {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.shelf.is-arriving .shelf-stage { opacity: 0; transition: opacity 400ms ease; }
+.shelf.is-arriving.is-ready .shelf-stage { opacity: 1; }
+.shelf.is-arriving .shelf-layouts,
+.shelf.is-arriving .shelf-caption { animation: shelf-arrive 600ms ease 250ms backwards; }
+@keyframes shelf-arrive { from { opacity: 0; } }
+
+/* Keeps the title readable over the bookcase */
+.shelf-stage::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 190px;
+  background: linear-gradient(transparent, rgba(16, 6, 30, 0.9));
+  pointer-events: none;
+}
 .shelf-stage:focus { outline: none; }
 .shelf-stage:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
 

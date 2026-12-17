@@ -1,20 +1,18 @@
 import * as THREE from 'three'
 import { accentIndex } from '../../lib/accent'
-import { EDGE, SPACING, poseFor } from './layouts'
-import { ACCENTS, D, H, W, createKit, createTape, setGlass } from './tapeCase'
+import { createBookcase } from './bookcase'
+import { CAMERA_Y, FOV, MIN_TAPES, SPACING, TAPE_Y, VIEW, cameraDistance, firstView, poseFor } from './layouts'
+import { ACCENTS, W, createKit, createTape, setGlass } from './tapeCase'
 import { createStudio } from './studio'
-import { woodTexture } from './textures'
 
 const BG = 0x1a0a2e
-const FOV = 30
-const MIN_TAPES = 13 // blanks pad the row until there are this many episodes
 const AXES = ['x', 'y', 'z', 'rx', 'ry', 'rz']
 const { damp, clamp } = THREE.MathUtils
 
 // Three.js scene behind the archive. React owns the controls and calls the
 // public methods; the scene reports back through `onFocus` and `onSelect`.
 export default class ShelfScene {
-  constructor(container, episodes, { layout, reducedMotion, onFocus, onSelect }) {
+  constructor(container, episodes, { layout, reducedMotion, arriving, onFocus, onSelect }) {
     this.container = container
     this.layout = layout
     this.still = reducedMotion
@@ -54,8 +52,16 @@ export default class ShelfScene {
     this.view = this.viewTarget()
     for (const tape of this.tapes) {
       Object.assign(tape.pose, this.targetPose(tape))
-      // Tapes rise into place on first load
-      if (!this.still) { tape.pose.y -= 3.2; tape.wait = 0.1 + Math.abs(tape.slot - this.focusSlot) * 0.05 }
+      if (this.still) continue
+      if (arriving) {
+        // Coming from the home page: start as the plain row it zoomed into
+        Object.assign(tape.pose, { x: (tape.slot - this.view) * SPACING.shelf, z: 0, ry: Math.PI / 2 })
+        tape.wait = 0.45
+      } else {
+        // Otherwise tapes rise into place
+        tape.pose.y -= 3.2
+        tape.wait = 0.1 + Math.abs(tape.slot - this.focusSlot) * 0.05
+      }
     }
     this.loop = this.loop.bind(this)
     this.start()
@@ -110,14 +116,9 @@ export default class ShelfScene {
   }
 
   buildShelf() {
-    const board = new THREE.Mesh(
-      new THREE.BoxGeometry(16, 0.14, 1.9),
-      new THREE.MeshStandardMaterial({ map: woodTexture(), roughness: 0.62 }),
-    )
-    board.receiveShadow = true
-    this.board = board
-    this.boardMix = this.layout === 'shelf' ? 1 : 0
-    this.scene.add(board)
+    this.bookcase = createBookcase(this.tapes.length)
+    this.caseMix = this.layout === 'shelf' ? 1 : 0
+    this.scene.add(this.bookcase)
   }
 
   // ── Public controls ───────────────────────────────────────────────────────
@@ -284,25 +285,22 @@ export default class ShelfScene {
     this.renderer.setSize(w, h, false)
     this.camera.aspect = w / h
     this.camera.updateProjectionMatrix()
-    const view = 2 * Math.tan((FOV * Math.PI) / 360)
-    this.cameraZ = Math.max(7.6, 3.1 / this.camera.aspect / view)
-    this.closedZ = Math.max(3.1, 2.15 / this.camera.aspect) / view
+    this.cameraZ = cameraDistance(this.camera.aspect)
+    this.closedZ = Math.max(3.1, 2.15 / this.camera.aspect) / VIEW
     // Phones stack the buttons, so the tape sits higher
     this.heroY = this.camera.aspect < 0.8 ? 0.32 : 0.1
-    this.openZ = Math.max(3.1, 2.85 / this.camera.aspect) / view
+    this.openZ = Math.max(3.1, 2.85 / this.camera.aspect) / VIEW
   }
 
   // The row starts at the left edge of the screen, and only slides once the
   // tape in focus passes the middle.
   viewTarget() {
-    const half = (this.cameraZ * this.camera.aspect) * Math.tan((FOV * Math.PI) / 360)
-    const fits = (half - EDGE[this.layout]) / SPACING[this.layout]
-    return Math.max(this.scroll, clamp(fits, 0, (this.tapes.length - 1) / 2))
+    return Math.max(this.scroll, firstView(this.layout, this.camera.aspect, this.tapes.length))
   }
 
   targetPose(tape) {
     const pose = poseFor(tape.layout, tape.slot - this.view, tape.slot - this.scroll, tape.lift)
-    pose.y += 0.12
+    pose.y += TAPE_Y
     return pose
   }
 
@@ -365,14 +363,15 @@ export default class ShelfScene {
       }
     }
 
-    this.boardMix = ease(this.boardMix, this.layout === 'shelf' ? 1 : 0, 6)
-    this.board.visible = this.boardMix > 0.01
-    this.board.position.set(0, -H / 2 - 0.07 + 0.12 - (1 - this.boardMix) * 3.4, D / 2 - this.heroMix * 4.2)
+    // The bookcase sinks away in the other layouts
+    this.caseMix = ease(this.caseMix, this.layout === 'shelf' ? 1 : 0, 5)
+    this.bookcase.visible = this.caseMix > 0.01
+    this.bookcase.position.set(-this.view * SPACING.shelf, (this.caseMix - 1) * 7.5, this.heroMix * -4.2)
     this.scene.fog.near = this.cameraZ + 0.8 - this.heroMix * 2.2
     this.scene.fog.far = this.cameraZ + 8 - this.heroMix * 2.2
     this.kit.mat.gloss.envMapIntensity = 0.9 * (1 - this.heroMix * 0.9)
     this.renderer.toneMappingExposure = 1.1 + this.heroMix * 0.35
-    this.camera.position.set(0, 0.35 * (1 - this.heroMix), this.cameraZ)
+    this.camera.position.set(0, CAMERA_Y * (1 - this.heroMix), this.cameraZ)
     this.camera.lookAt(0, 0, 0)
     return moving
   }

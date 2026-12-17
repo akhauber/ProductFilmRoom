@@ -155,8 +155,7 @@ export function createScreen(artUrls, still) {
 
   return {
     material,
-    // `flight` is 0..1 while the camera flies in; the picture dissolves to snow
-    update(time, flight) {
+    update(time) {
       if (still) return
       uniforms.time.value = time
       uniforms.power.value = Math.min(1, Math.max(0, (time - 0.5) / 0.7))
@@ -164,15 +163,14 @@ export function createScreen(artUrls, still) {
         second = Math.floor(time)
         drawTimecode(second)
       }
-      if (time > next && arts.length && !flight) {
+      if (time > next && arts.length) {
         cut = time
         const toArt = uniforms.showArt.value < 0.5
         if (toArt) uniforms.art.value = arts[index++ % arts.length]
         uniforms.showArt.value = toArt ? 1 : 0
         next = time + (toArt ? ART_SECONDS : TITLE_SECONDS)
       }
-      const burst = cut < 0 ? 0 : Math.max(0, 1 - (time - cut) / STATIC_SECONDS)
-      uniforms.snow.value = Math.max(burst, THREE.MathUtils.smoothstep(flight, 0.35, 0.85))
+      uniforms.snow.value = cut < 0 ? 0 : Math.max(0, 1 - (time - cut) / STATIC_SECONDS)
     },
     dispose() {
       title.dispose()

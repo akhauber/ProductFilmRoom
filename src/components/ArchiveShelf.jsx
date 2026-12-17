@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import FlatShelf from './FlatShelf'
 import { LAYOUTS } from './shelf3d/layouts'
 import { asset } from '../lib/asset'
+import { clearFrame, peekFrame } from '../lib/handoff'
 import './ArchiveShelf.css'
 
 const savedLayout = () => {
@@ -24,11 +25,14 @@ export default function ArchiveShelf({ episodes }) {
   const stageRef = useRef(null)
   const sceneRef = useRef(null)
   const [status, setStatus] = useState('loading') // loading | ready | failed
-  const [layout, setLayout] = useState(savedLayout)
+  // Set when the home page has just zoomed into the bookcase
+  const [backdrop, setBackdrop] = useState(peekFrame)
+  const [layout, setLayout] = useState(() => (backdrop ? 'shelf' : savedLayout()))
   const [focus, setFocus] = useState(0)
   const [picked, setPicked] = useState(false)
   const [open, setOpen] = useState(false)
   const firstLayout = useRef(layout)
+  const [arriving] = useState(Boolean(backdrop))
 
   useEffect(() => {
     let cancelled = false
@@ -51,6 +55,7 @@ export default function ArchiveShelf({ episodes }) {
         if (cancelled) return
         scene = new ShelfScene(stageRef.current, episodes, {
           layout: firstLayout.current,
+          arriving,
           reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
           onFocus: setFocus,
           onSelect: (action, index) => {
@@ -87,7 +92,13 @@ export default function ArchiveShelf({ episodes }) {
       scene?.dispose()
       sceneRef.current = null
     }
-  }, [episodes])
+  }, [episodes, arriving])
+
+  useEffect(() => {
+    if (status === 'loading') return
+    const timer = setTimeout(() => { clearFrame(); setBackdrop(null) }, 700)
+    return () => clearTimeout(timer)
+  }, [status])
 
   if (status === 'failed') {
     return <div className="shelf-flat"><FlatShelf episodes={episodes} /></div>
@@ -140,7 +151,12 @@ export default function ArchiveShelf({ episodes }) {
   }
 
   return (
-    <section className="shelf" aria-label="Episode archive" onKeyDown={onKeyDown}>
+    <section
+      className={`shelf ${status === 'ready' ? 'is-ready' : ''} ${arriving ? 'is-arriving' : ''}`}
+      aria-label="Episode archive"
+      onKeyDown={onKeyDown}
+    >
+      {backdrop && <img className="shelf-backdrop" src={backdrop} alt="" />}
       <div
         ref={stageRef}
         className="shelf-stage"
@@ -151,7 +167,7 @@ export default function ArchiveShelf({ episodes }) {
           : 'Tape shelf. Left and right arrows browse, Enter picks up a tape.'}
       />
 
-      {status === 'loading' && <div className="shelf-loading">LOADING TAPES<span>_</span></div>}
+      {status === 'loading' && !backdrop && <div className="shelf-loading">LOADING TAPES<span>_</span></div>}
 
       <div className={`shelf-layouts ${picked ? 'is-hidden' : ''}`} role="group" aria-label="Layout">
         {LAYOUTS.map(({ id, label }) => (

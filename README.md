@@ -22,6 +22,15 @@ Add an entry to the top of `src/data/episodes.js`. Its tape is drawn from that d
 spine (`spineTitle`), cover (`coverPath` or `graphicPath`, `title`, `subtitle`), back
 (`description`), and inside the lid (the first paragraph of `content`).
 
+## The 3D home page
+
+`src/components/home3d/`
+
+- `RoomScene.js`: camera, lights and the fly-in
+- `props.js`: TV, VCR, tapes and basketball
+- `screen.js`: the title card, static and episode artwork on the TV
+- `stickers.js`: the drifting logos, listed in `src/data/companies.js`
+
 ## The 3D shelf
 
 `src/components/shelf3d/`
@@ -32,4 +41,4 @@ spine (`spineTitle`), cover (`coverPath` or `graphicPath`, `title`, `subtitle`),
 - `hologram.js`: the rainbow seal
 - `ShelfScene.js`: movement, dragging and the close-up. `MIN_TAPES` sets how many blank tapes pad the row.
 
-Browsers without WebGL get the original flat shelf.
+Browsers without WebGL get the original flat home page and shelf.

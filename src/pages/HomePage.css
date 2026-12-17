@@ -1,0 +1,51 @@
+.home {
+  position: fixed;
+  inset: 0;
+  min-height: 0;
+  background: var(--bg-base);
+}
+
+.home-stage {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 500ms ease;
+}
+.home.is-ready .home-stage { opacity: 1; }
+
+/* The TV shows the name; this keeps it for screen readers and search */
+.home h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.home p {
+  font: 400 12px/1.8 'Press Start 2P', monospace;
+  color: var(--text-primary);
+  text-transform: uppercase;
+  max-width: 48ch;
+}
+.home button.is-primary { min-height: 52px; padding: 0 36px; font-size: 11px; }
+.home .shelf-caption { align-items: center; transition: opacity 250ms ease; }
+.home.is-leaving .shelf-caption { opacity: 0; }
+
+/* Static dissolves into the archive's background as the camera lands */
+.home-cut {
+  position: absolute;
+  inset: 0;
+  background: var(--bg-base);
+  opacity: 0;
+  pointer-events: none;
+}
+.home.is-leaving .home-cut { opacity: 1; transition: opacity 400ms ease 1050ms; }
+
+@media (max-width: 860px) {
+  .home p { font-size: 10px; text-align: center; }
+  .home .shelf-caption { align-items: stretch; bottom: 28px; gap: 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home.is-leaving .home-cut { transition: opacity 300ms ease; }
+}

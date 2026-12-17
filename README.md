@@ -27,9 +27,11 @@ spine (`spineTitle`), cover (`coverPath` or `graphicPath`, `title`, `subtitle`),
 `src/components/home3d/`
 
 - `RoomScene.js`: camera, lights and the zoom into the bookcase
-- `props.js`: TV, cart, VCRs, lamps and basketball
+- `props.js`: TV, cart and VCRs
+- `basketball.js`: the ball
+- `board.js`: the wall of logos, notes, photos and string. Edit what it says in `src/data/board.js`
 - `screen.js`: the title card, static and episode artwork on the TV
-- `walls.js`: panelling, carpet and the pinned logos, listed in `src/data/companies.js`
+- `walls.js`: panelling, carpet and light through the blinds
 
 ## The 3D shelf
 

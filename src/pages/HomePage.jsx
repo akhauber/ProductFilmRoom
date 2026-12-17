@@ -47,6 +47,7 @@ export default function HomePage() {
             Promise.all([
               document.fonts.load("40px 'Permanent Marker'"),
               document.fonts.load("40px 'Press Start 2P'"),
+              document.fonts.load("40px 'Reenie Beanie'"),
             ]).catch(() => {}),
             new Promise((resolve) => setTimeout(resolve, 2500)),
           ]),

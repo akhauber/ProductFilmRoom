@@ -1,4 +1,5 @@
-// Companies whose logos are pinned to the wall on the home page.
+// Company logos. src/data/board.js picks which ones are pinned to the home page
+// wall; the flat backup page floats all of them.
 // To add one: drop the logo in /public/logos/ and add a line here.
 // pad = breathing room around the logo in px at 90px wide.
 // dark = the logo has white parts, so its pinned sheet gets dark paper.

@@ -1,13 +1,13 @@
 import * as THREE from 'three'
-import { CASE_BOTTOM, CASE_TOP, createBookcase, tapeX } from '../shelf3d/bookcase'
+import { BOARD, STRINGS, STRINGS_NARROW } from '../../data/board'
+import { CASE_BOTTOM, createBookcase, tapeX } from '../shelf3d/bookcase'
 import { CAMERA_Y, FOV, MIN_TAPES, VIEW, cameraDistance, firstView } from '../shelf3d/layouts'
 import { createStudio } from '../shelf3d/studio'
-import {
-  CART, TV, VCR_H, createBall, createCart, createLavaLamp, createMaterials, createTableLamp,
-  createTapeRow, createTv, createVcr, add,
-} from './props'
+import { createBasketball } from './basketball'
+import { createBoard } from './board'
+import { CART, TV, VCR_H, createCart, createMaterials, createTapeRow, createTv, createVcr } from './props'
 import { createScreen } from './screen'
-import { blindsTexture, createPinned, createWalls } from './walls'
+import { blindsTexture, createWalls } from './walls'
 
 const FLOOR = -2.75
 const CART_X = -1.05
@@ -17,8 +17,8 @@ const ZOOM_SECONDS = 2.1
 const NAV_HEIGHT = 48
 const { damp, lerp } = THREE.MathUtils
 
-// An 80s den after dark: a TV on an AV cart, logos pinned to the panelling, and
-// the bookcase that the archive is a close-up of.
+// An 80s den after dark: a TV on an AV cart, a wall of notes and
+// string, and the bookcase that the archive is a close-up of.
 export default class RoomScene {
   constructor(container, { episodes, companies, urlFor, reducedMotion, onExplore }) {
     this.container = container
@@ -64,13 +64,20 @@ export default class RoomScene {
       return light
     }
 
-    const lamp = place(new THREE.PointLight(0xff9a4d, 1, 0, 1.6), 9, 0)
-    lamp.position.set(-4.25, -0.25, 1.15)
+    // One weak warm bulb somewhere overhead, pooling on the wall of notes
+    const bulb = place(new THREE.SpotLight(0xffb070, 1, 0, 0.66, 1, 0), 2.3, 0)
+    bulb.position.set(-2.6, 5.6, 7.5)
+    bulb.target.position.set(-2.9, 0.5, 0)
+    bulb.castShadow = true
+    bulb.shadow.mapSize.set(2048, 2048)
+    bulb.shadow.camera.near = 4
+    bulb.shadow.camera.far = 16
+    bulb.shadow.bias = -0.0008
+    bulb.shadow.normalBias = 0.015
+    bulb.shadow.radius = 3
+    scene.add(bulb.target)
     this.glow = place(new THREE.PointLight(0xa07cff, 1, 9, 1.7), 5, 0)
     this.glow.position.set(CART_X + 0.5, FLOOR + CART.top + 1.15, 3)
-    const lava = place(new THREE.PointLight(0xc05aff, 1, 4, 1.8), 0.9, 0)
-    lava.position.set(4.05, CASE.y + CASE_TOP * CASE_SCALE + 0.6, 0.75)
-
     const blinds = place(new THREE.SpotLight(0x8f7bff, 1, 0, 0.36, 0.2, 0), 3.4, 0)
     blinds.map = blindsTexture()
     blinds.position.set(-7.5, 4.2, 9)
@@ -129,27 +136,13 @@ export default class RoomScene {
     bookcase.add(createTapeRow([...episodes].sort((a, b) => a.id - b.id), slots, mat))
     bookcase.scale.setScalar(CASE_SCALE)
     bookcase.position.copy(CASE)
-    this.lava = createLavaLamp(mat)
-    this.lava.group.position.set(4.05, CASE.y + (CASE_TOP + 0.14) * CASE_SCALE, 0.36)
+    const ball = createBasketball(0.5)
+    ball.position.set(1.22, FLOOR + 0.5, 1.75)
 
-    // Side table with the lamp, and the ball
-    const walnut = new THREE.MeshStandardMaterial({ color: 0x4a2a15, roughness: 0.5 })
-    const table = new THREE.Group()
-    table.position.set(-4.25, FLOOR, 0.95)
-    add(table, new THREE.CylinderGeometry(0.72, 0.72, 0.08, 48), walnut, 0, 1.4, 0)
-    for (let i = 0; i < 3; i++) {
-      const a = (i / 3) * Math.PI * 2 + 0.5
-      const leg = add(table, new THREE.CylinderGeometry(0.045, 0.025, 1.42, 14), walnut, Math.cos(a) * 0.5, 0.69, Math.sin(a) * 0.5)
-      leg.rotation.set(Math.sin(a) * 0.16, 0, -Math.cos(a) * -0.16)
-    }
-    const lamp = createTableLamp()
-    lamp.position.y = 1.44
-    table.add(lamp)
-    const ball = createBall(0.44)
-    ball.position.set(1.05, FLOOR + 0.44, 2.2)
-
-    this.pinned = createPinned(companies, urlFor, refresh)
-    scene.add(cart, bookcase, this.lava.group, table, ball, this.pinned.group)
+    this.board = createBoard({
+      items: BOARD, strings: STRINGS, stringsNarrow: STRINGS_NARROW, companies, episodes, urlFor, onChange: refresh,
+    })
+    scene.add(cart, bookcase, ball, this.board.group)
     this.doors = [tv, bookcase]
     refresh()
   }
@@ -191,8 +184,8 @@ export default class RoomScene {
     // Where the room is seen from: phones frame the cart, wider screens the den
     this.from = {
       x: narrow ? CART_X + 0.05 : -0.12,
-      y: narrow ? 0.35 : 0,
-      z: 1.6 + Math.max(narrow ? 11.8 : 11.7, (narrow ? 3.85 : 10) / aspect / VIEW),
+      y: narrow ? 0.62 : 0.1,
+      z: 1.6 + Math.max(narrow ? 11.8 : 12, (narrow ? 3.85 : 10) / aspect / VIEW),
     }
 
     // Where the zoom ends: the archive's camera, scaled down to the bookcase.
@@ -209,7 +202,7 @@ export default class RoomScene {
       fov: (Math.atan((VIEW / 2) * (h / stage)) * 360) / Math.PI,
       drop: top + stage / 2 - h / 2,
     }
-    this.pinned.layout(narrow)
+    this.board.layout(narrow)
     this.renderer.shadowMap.needsUpdate = true
   }
 
@@ -256,7 +249,6 @@ export default class RoomScene {
     this.glow.intensity *= this.still ? 1 : Math.min(1, Math.max(0.1, (time - 0.5) * 1.6)) * (0.9 + Math.sin(time * 31) * 0.035 + Math.sin(time * 13.7) * 0.06)
 
     this.screen.update(time)
-    this.lava.update(this.still ? 0 : time)
     const tick = this.still || time % 1 < 0.6
     if (tick !== this.tick) { this.tick = tick; this.vcrs.forEach((v) => v.setClock(tick)) }
     if (t === 1) this.zoom.resolve()
@@ -296,6 +288,7 @@ export default class RoomScene {
       if (!o.material) return
       o.material.map?.dispose()
       o.material.bumpMap?.dispose()
+      o.material.roughnessMap?.dispose()
       o.material.dispose()
     })
     this.envTarget.dispose()

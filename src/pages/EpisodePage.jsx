@@ -2,6 +2,7 @@ import { useParams, Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { useState } from 'react'
 import { episodes } from '../data/episodes'
+import { asset } from '../lib/asset'
 
 export default function EpisodePage() {
   const { id } = useParams()
@@ -148,7 +149,7 @@ function ContentRenderer({ content, charts }) {
           return (
             <iframe
               key={i}
-              src={src}
+              src={asset(src)}
               scrolling="no"
               title={`chart-${match[1]}`}
               style={{
@@ -196,7 +197,7 @@ function GraphicBlock({ episode }) {
   if (episode.graphicPath && !imgError) {
     return (
       <img
-        src={episode.graphicPath}
+        src={asset(episode.graphicPath)}
         alt={episode.title}
         onError={() => setImgError(true)}
         style={{ width: '70%', maxWidth: 420, display: 'block', margin: '0 auto 40px', borderRadius: 4 }}

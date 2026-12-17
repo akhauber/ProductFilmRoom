@@ -1,16 +1,35 @@
-# React + Vite
+# Product Film Room
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React and Vite site for Product Film Room episodes.
 
-Currently, two official plugins are available:
+```
+npm install
+npm run dev      # local site
+npm run build    # production build in dist/
+```
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Deploying to GitHub Pages
 
-## React Compiler
+`.github/workflows/deploy.yml` builds and publishes the site on every push to `main`.
+One-time setup: in the repository, open Settings > Pages and set Source to **GitHub Actions**.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Files in `public/` must be referenced through `asset('/path')` from `src/lib/asset.js`,
+because Pages serves the site from `/ProductFilmRoom/`.
 
-## Expanding the ESLint configuration
+## Adding an episode
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Add an entry to the top of `src/data/episodes.js`. Its tape is drawn from that data:
+spine (`spineTitle`), cover (`coverPath` or `graphicPath`, `title`, `subtitle`), back
+(`description`), and inside the lid (the first paragraph of `content`).
+
+## The 3D shelf
+
+`src/components/shelf3d/`
+
+- `layouts.js`: Shelf, Skewed, Wave and Arc, one small function each
+- `tapeCase.js`: the case, cassette and plastic
+- `textures.js`: printed labels, covers and wear
+- `hologram.js`: the rainbow seal
+- `ShelfScene.js`: movement, dragging and the close-up. `MIN_TAPES` sets how many blank tapes pad the row.
+
+Browsers without WebGL get the original flat shelf.

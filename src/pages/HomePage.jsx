@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AnimatePresence } from 'framer-motion'
 import HomeTransition from '../components/HomeTransition'
+import { asset } from '../lib/asset'
 
 // ─── Company data ─────────────────────────────────────────────────────────────
 // To use real logos: set logoPath to '/logos/ramp.png' and drop the file in /public/logos/
@@ -196,7 +197,7 @@ function FloatingLogos({ companies, count = PARTICLE_COUNT, heroRef }) {
         >
           {p.logoPath ? (
             <img
-              src={p.logoPath} alt={p.name} loading="lazy"
+              src={asset(p.logoPath)} alt={p.name} loading="lazy"
               style={{ width: '100%', height: '100%', objectFit: 'contain', padding: p.pad || 0, filter: `${p.invert ? 'invert(1) ' : ''}drop-shadow(0 0 8px ${p.color}99)` }}
             />
           ) : (
@@ -234,7 +235,7 @@ function LogoImage() {
   if (!err) {
     return (
       <img
-        src="/logo.png"
+        src={asset('/logo.png')}
         alt="Product Film Room"
         onError={() => setErr(true)}
         style={{ height: 56, maxWidth: 220, objectFit: 'contain' }}

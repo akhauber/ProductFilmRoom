@@ -8,19 +8,14 @@ export default function ArchivePage() {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.3 }}
-      style={{ padding: '80px 48px 48px', overflow: 'visible' }}
+      style={{
+        minHeight: '100dvh',
+        paddingTop: 48,
+        display: 'flex',
+        flexDirection: 'column',
+      }}
     >
-      <div style={{
-        fontFamily: "'Press Start 2P', monospace",
-        fontSize: 10,
-        color: 'var(--purple)',
-        lineHeight: 1.8,
-        textTransform: 'uppercase',
-        marginBottom: 40,
-      }}>
-        // THE ARCHIVE
-      </div>
-
+      <h1 className="archive-heading">{'// THE ARCHIVE'}</h1>
       <ArchiveShelf episodes={episodes} />
     </motion.div>
   )

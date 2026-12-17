@@ -1,4 +1,6 @@
 // Sorted newest-first. id is the canonical episode number.
+// coverPath is a small copy of the graphic (about 1024px wide) for the 3D tape case;
+// leave it out and the case uses graphicPath.
 export const episodes = [
   {
     id: 3,
@@ -10,6 +12,7 @@ export const episodes = [
     date: "2026-04-28",
     substackUrl: "https://productfilmroom.substack.com",
     graphicPath: "/graphics/ep003.png",
+    coverPath: "/covers/ep003.jpg",
     charts: {
       CHART1: { src: "/charts/ep003-valuation.html" },
       CHART2: { src: "/charts/ep003-venn.html" },
@@ -42,6 +45,7 @@ Brex still has extremely valuable infrastructure, software, and relationships. A
     date: "2026-04-11",
     substackUrl: "https://productfilmroom.substack.com",
     graphicPath: "/graphics/ep002.png",
+    coverPath: "/covers/ep002.jpg",
     charts: {
       CHART1: { src: "/charts/ep002-paymentflow.html",  height: 400 },
       CHART2: { src: "/charts/ep002-checklist.html",    height: 580 },
@@ -71,6 +75,7 @@ Takeaway: Stripe's success comes from taking an existing software principle, abs
     date: "2026-04-01",
     substackUrl: "https://substack.com/home/post/p-192791954",
     graphicPath: "/graphics/ep001.png",
+    coverPath: "/covers/ep001.jpg",
     charts: { CHART1: "/charts/ep001-daumau.html" },
     content: `In 2017, Instagram was one of the stickiest social media apps of all time. It reached an all-time high in daily active user to monthly active user ratio (DAU/MAU), a common metric to measure stickiness.
 [CHART1]

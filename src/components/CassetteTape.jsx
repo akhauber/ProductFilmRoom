@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
+import { asset } from '../lib/asset'
 
 const COLORS = ['#ff6b35', '#a78bfa', '#ffd700', '#39ff14', '#00bfff', '#ff3d8a']
 
@@ -383,7 +384,7 @@ function Thumbnail({ episode }) {
   if (episode.graphicPath && !imgError) {
     return (
       <img
-        src={episode.graphicPath}
+        src={asset(episode.graphicPath)}
         alt={episode.title}
         onError={() => setImgError(true)}
         style={{

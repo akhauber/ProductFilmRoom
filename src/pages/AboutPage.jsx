@@ -1,3 +1,4 @@
+import { asset } from '../lib/asset'
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 
@@ -89,7 +90,7 @@ function PlayerCard() {
           boxShadow: '0 12px 40px rgba(0,0,0,0.7), 0 0 32px rgba(74,45,138,0.3)',
         }}>
           <img
-            src="/card-front.png"
+            src={asset('/card-front.png')}
             alt="Andrew Hauber"
             style={{
               width: '100%',

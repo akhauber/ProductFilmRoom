@@ -26,7 +26,7 @@ spine (`spineTitle`), cover (`coverPath` or `graphicPath`, `title`, `subtitle`),
 
 `src/components/shelf3d/`
 
-- `layouts.js`: Shelf, Skewed, Wave and Arc, one small function each
+- `layouts.js`: Shelf, Skewed and Arc, one small function each
 - `tapeCase.js`: the case, cassette and plastic
 - `textures.js`: printed labels, covers and wear
 - `hologram.js`: the rainbow seal

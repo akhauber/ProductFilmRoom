@@ -19,7 +19,6 @@ export default class ShelfScene {
     this.still = reducedMotion
     this.onFocus = onFocus
     this.onSelect = onSelect
-    this.time = 0
     this.selected = null
     this.hovered = null
     this.opened = false
@@ -324,13 +323,13 @@ export default class ShelfScene {
   }
 
   targetPose(tape) {
-    const pose = poseFor(tape.layout, tape.slot - this.view, tape.slot - this.scroll, tape.lift, this.still ? 0 : this.time)
+    const pose = poseFor(tape.layout, tape.slot - this.view, tape.slot - this.scroll, tape.lift)
     pose.y += 0.12
     return pose
   }
 
   update(dt) {
-    let moving = this.layout === 'wave' && !this.still
+    let moving = false
     // With reduced motion everything lands at once instead of gliding
     const ease = (from, to, rate) => {
       const next = this.still ? to : damp(from, to, rate, dt)
@@ -338,7 +337,6 @@ export default class ShelfScene {
       moving = true
       return next
     }
-    this.time += dt
     this.scroll = ease(this.scroll, this.scrollTo, 8)
     this.view = ease(this.view, this.viewTarget(), 8)
     this.heroMix = ease(this.heroMix, this.selected ? 1 : 0, 5)

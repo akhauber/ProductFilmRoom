@@ -3,7 +3,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
 * { box-sizing: border-box; margin: 0; padding: 0; }
 .wrap {
-  background: #fbf7ec;
+  background: #150e1f;
   padding: 28px 24px 32px;
   position: relative;
   overflow: hidden;
@@ -20,7 +20,7 @@
 .title {
   font-family: 'Press Start 2P', monospace;
   font-size: 13px;
-  color: #b8431a;
+  color: #f08a5d;
   text-align: center;
   text-transform: uppercase;
   letter-spacing: 1px;
@@ -29,7 +29,7 @@
 .subtitle {
   font-family: 'Courier New', monospace;
   font-size: 13px;
-  color: #5f5445;
+  color: #b5a8c6;
   text-align: center;
   margin-bottom: 20px;
 }
@@ -61,7 +61,7 @@
 .footer {
   font-family: 'Courier New', monospace;
   font-size: 9px;
-  color: #c3b491;
+  color: #54456e;
   text-align: center;
   letter-spacing: 1px;
   margin-top: 16px;
@@ -77,12 +77,12 @@
   <div class="subtitle">Brex vs Ramp — 2018 to 2025</div>
   <div class="legend">
     <div class="legend-item">
-      <div class="legend-dot" style="background:#b8431a;"></div>
-      <span style="color:#b8431a;">BREX</span>
+      <div class="legend-dot" style="background:#f08a5d;"></div>
+      <span style="color:#f08a5d;">BREX</span>
     </div>
     <div class="legend-item">
-      <div class="legend-dot" style="background:#0b6e63;"></div>
-      <span style="color:#0b6e63;">RAMP</span>
+      <div class="legend-dot" style="background:#4cc4ae;"></div>
+      <span style="color:#4cc4ae;">RAMP</span>
     </div>
   </div>
   <div class="chart-area">
@@ -121,11 +121,11 @@ new Chart(document.getElementById('valChart'), {
       {
         label: 'Brex',
         data: brexPoints,
-        borderColor: '#b8431a',
-        backgroundColor: '#b8431a',
+        borderColor: '#f08a5d',
+        backgroundColor: '#f08a5d',
         borderWidth: 2.5,
-        pointBackgroundColor: '#b8431a',
-        pointBorderColor: '#fbf7ec',
+        pointBackgroundColor: '#f08a5d',
+        pointBorderColor: '#150e1f',
         pointBorderWidth: 2,
         pointRadius: 5,
         pointHoverRadius: 7,
@@ -136,11 +136,11 @@ new Chart(document.getElementById('valChart'), {
       {
         label: 'Ramp',
         data: rampPoints,
-        borderColor: '#0b6e63',
-        backgroundColor: '#0b6e63',
+        borderColor: '#4cc4ae',
+        backgroundColor: '#4cc4ae',
         borderWidth: 2.5,
-        pointBackgroundColor: '#0b6e63',
-        pointBorderColor: '#fbf7ec',
+        pointBackgroundColor: '#4cc4ae',
+        pointBorderColor: '#150e1f',
         pointBorderWidth: 2,
         pointRadius: 5,
         pointHoverRadius: 7,
@@ -157,11 +157,11 @@ new Chart(document.getElementById('valChart'), {
     plugins: {
       legend: { display: false },
       tooltip: {
-        backgroundColor: '#eee4cd',
-        borderColor: '#c3b491',
+        backgroundColor: '#2a2038',
+        borderColor: '#54456e',
         borderWidth: 1,
-        titleColor: '#2b251e',
-        bodyColor: '#5f5445',
+        titleColor: '#ebe2d2',
+        bodyColor: '#b5a8c6',
         titleFont: { family: "'Helvetica Neue', Arial, sans-serif", size: 14 },
         bodyFont: { family: "'Helvetica Neue', Arial, sans-serif", size: 13 },
         callbacks: {
@@ -176,24 +176,24 @@ new Chart(document.getElementById('valChart'), {
         min: 2017.5,
         max: 2026.2,
         ticks: {
-          color: '#5f5445',
+          color: '#b5a8c6',
           font: { family: "'Helvetica Neue', Arial, sans-serif", size: 13 },
           stepSize: 1,
           callback: v => Number.isInteger(v) ? String(v) : '',
           maxRotation: 0,
           autoSkip: true, autoSkipPadding: 10,
         },
-        grid: { color: 'rgba(60,45,25,0.14)' },
-        border: { color: '#c3b491' }
+        grid: { color: 'rgba(235,226,210,0.1)' },
+        border: { color: '#54456e' }
       },
       y: {
         ticks: {
-          color: '#5f5445',
+          color: '#b5a8c6',
           font: { family: "'Helvetica Neue', Arial, sans-serif", size: 13 },
           callback: v => '$' + v + 'B'
         },
-        grid: { color: 'rgba(60,45,25,0.14)' },
-        border: { color: '#c3b491' },
+        grid: { color: 'rgba(235,226,210,0.1)' },
+        border: { color: '#54456e' },
         min: 0,
         max: 36,
       }

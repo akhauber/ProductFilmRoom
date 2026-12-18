@@ -1,4 +1,4 @@
-/* Shared look for the episode charts: ink on graph paper, readable type.
+/* Shared look for the episode charts: chalk on dark graph paper, readable type.
    Loaded after each chart's own styles, which set only its layout. */
 @import url('https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap');
 
@@ -8,23 +8,23 @@ html, body { background: transparent; }
 .wrap, .pfr-wrap, .retro-wrap {
   min-height: 0;
   padding: 28px 26px 20px;
-  color: #2b251e;
+  color: #ebe2d2;
   font-family: 'Helvetica Neue', Arial, sans-serif;
   background:
-    linear-gradient(rgba(70, 110, 150, 0.1) 1px, transparent 1px) 0 0 / 20px 20px,
-    linear-gradient(90deg, rgba(70, 110, 150, 0.1) 1px, transparent 1px) 0 0 / 20px 20px,
-    #fbf7ec;
-  border: 1px solid #d9ccae;
+    linear-gradient(rgba(190, 170, 230, 0.055) 1px, transparent 1px) 0 0 / 20px 20px,
+    linear-gradient(90deg, rgba(190, 170, 230, 0.055) 1px, transparent 1px) 0 0 / 20px 20px,
+    #150e1f;
+  border: 1px solid #3a2e4d;
 }
 .title, .pfr-title, .retro-title {
   font: 400 23px/1.25 'Permanent Marker', cursive;
   letter-spacing: 0;
   text-transform: none;
-  color: #2b251e;
+  color: #ebe2d2;
   margin-bottom: 6px;
 }
-.subtitle, .retro-sub { font: 400 15px/1.5 'Helvetica Neue', Arial, sans-serif; letter-spacing: 0; color: #5f5445; margin-bottom: 22px; }
-.footer, .pfr-footer, .retro-footer { font: 400 12px/1.4 'Helvetica Neue', Arial, sans-serif; letter-spacing: 0; color: #786b58; }
+.subtitle, .retro-sub { font: 400 15px/1.5 'Helvetica Neue', Arial, sans-serif; letter-spacing: 0; color: #b5a8c6; margin-bottom: 22px; }
+.footer, .pfr-footer, .retro-footer { font: 400 12px/1.4 'Helvetica Neue', Arial, sans-serif; letter-spacing: 0; color: #9488a6; }
 
 /* Valuations */
 .legend-item { font: 700 14px/1 'Helvetica Neue', Arial, sans-serif; }
@@ -80,5 +80,5 @@ svg text[font-size='13'] { font: 400 21px 'Permanent Marker', cursive; }
 .steps-strip { min-width: 0; flex-wrap: wrap; row-gap: 10px; }
 .h-step { flex: 1 1 112px; min-width: 112px; max-width: 168px; padding: 10px 8px; }
 .h-step span:not([class]), .h-step [style*='font-size'] { font: 400 11.5px/1.35 'Helvetica Neue', Arial, sans-serif !important; }
-.h-step.internal-pp span { color: #0b5c93 !important; }
-.h-step.internal-st span { color: #4338a8 !important; }
+.h-step.internal-pp span { color: #7cc0ee !important; }
+.h-step.internal-st span { color: #b3abff !important; }

@@ -24,7 +24,7 @@ spine (`spineTitle`), cover (`coverPath` or `graphicPath`, `title`, `subtitle`),
 
 Put `[CHART1]` on its own line in `content` to place a chart, and start the closing paragraph
 with `Takeaway:` to turn it into the yellow note. New chart pages in `public/charts/` should
-link `paper.css` after their own styles to pick up the paper look.
+link `paper.css` after their own styles to match the page.
 
 ## The 3D home page
 

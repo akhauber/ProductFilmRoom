@@ -119,13 +119,13 @@ export default class RoomScene {
     cart.rotation.y = 0.36
     const tv = createTv(mat, this.screen.material)
     tv.position.set(0, CART.top + TV.h / 2 + 0.01, 0)
-    this.vcrs = [
+    const vcrs = [
       createVcr(mat, { clock: '#ff3b2f', loaded: true }),
       createVcr(mat, { clock: '#39ff14', loaded: false }),
     ]
-    this.vcrs.forEach((vcr, i) => {
-      vcr.group.position.set(i ? -0.06 : 0.04, CART.shelves[2 - i] + VCR_H / 2 + 0.01, 0.1)
-      cart.add(vcr.group)
+    vcrs.forEach((vcr, i) => {
+      vcr.position.set(i ? -0.06 : 0.04, CART.shelves[2 - i] + VCR_H / 2 + 0.01, 0.1)
+      cart.add(vcr)
     })
     cart.add(tv)
 
@@ -246,8 +246,6 @@ export default class RoomScene {
     this.glow.intensity *= this.still ? 1 : Math.min(1, Math.max(0.1, (time - 0.5) * 1.6)) * (0.9 + Math.sin(time * 31) * 0.035 + Math.sin(time * 13.7) * 0.06)
 
     this.screen.update(time)
-    const tick = this.still || time % 1 < 0.6
-    if (tick !== this.tick) { this.tick = tick; this.vcrs.forEach((v) => v.setClock(tick)) }
     if (t === 1) this.zoom.resolve()
   }
 

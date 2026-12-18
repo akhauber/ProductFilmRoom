@@ -9,7 +9,7 @@ const PINS = ['#d8302a', '#f0b41c', '#2f6fd0', '#2f9a48', '#f1ebda', '#ff6b35']
 
 const SIZES = {
   logo: [0.66, 0.66], photo: [0.8, 0.92], sticky: [0.76, 0.76], card: [1.0, 0.62], torn: [0.8, 0.96], play: [1.0, 0.72],
-  motto: [1, 0.7], hero: [0.88, 1.02], page: [0.8, 1.04], arrow: [0.6, 0.36],
+  motto: [1, 0.7], hero: [0.88, 1.02], arrow: [0.6, 0.36],
 }
 
 function sr(seed) {
@@ -359,28 +359,6 @@ Object.assign(paint, {
       }
     })
     age(ctx, w, h, 0.24)
-  },
-
-  // A page of notes written in a hurry: only a word or two comes out
-  page(ctx, w, h, item, seed) {
-    sheet(ctx, w, h, '#ece7d8', seed, true)
-    ctx.fillStyle = 'rgba(60,100,170,0.26)'
-    for (let y = h * 0.16; y < h; y += h * 0.085) ctx.fillRect(0, y, w, 1.6)
-    for (const y of [0.1, 0.5, 0.88]) {
-      ctx.fillStyle = 'rgba(40,24,10,0.75)'
-      ctx.beginPath()
-      ctx.arc(w * 0.05, h * y, 7, 0, 7)
-      ctx.fill()
-    }
-    for (let i = 0; i < 9; i++) {
-      if (i === 3 || i === 4) continue
-      scrawl(ctx, w * (0.13 + sr(seed + i) * 0.05), h * (0.15 + i * 0.085), w * (0.6 + sr(seed + i * 3) * 0.2), 28, i > 5 ? 'pencil' : 'biro', seed * 11 + i, i * 0.03)
-    }
-    const made = write(ctx, item.lines[0], w * 0.5, h * 0.445, w * 0.7, 84, 'cursive', -0.05)
-    ring(ctx, w * 0.5, h * 0.44, made.width / 2 + 20, 42, RED, 4, seed)
-    // Second thoughts
-    stroke(ctx, Array.from({ length: 14 }, (_, i) => [w * (0.2 + i * 0.03), h * 0.655 + (i % 2 ? 11 : -11)]), '#22397e', 4, seed)
-    age(ctx, w, h, 0.22)
   },
 
   // Points both ways: each has something to say to the other

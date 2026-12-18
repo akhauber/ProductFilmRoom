@@ -123,20 +123,20 @@ export function createVcr(mat, { clock, loaded }) {
     add(g, new RoundedBoxGeometry(0.88, 0.095, 0.16, 2, 0.01), mat.matte, -0.55, 0.048, z + 0.02)
     add(g, new THREE.PlaneGeometry(0.62, 0.058), standard({ color: 0xd8cba8, roughness: 0.85 }), -0.55, 0.048, z + 0.1015)
   }
-  const face = sign(256, 80, (ctx, on) => {
+  const face = sign(256, 80, (ctx) => {
     ctx.fillStyle = '#050304'
     ctx.fillRect(0, 0, 256, 80)
-    ctx.fillStyle = on ? clock : '#1c0d0a'
+    ctx.fillStyle = clock
     ctx.font = "40px 'Press Start 2P', monospace"
     ctx.fillText('12:00', 131, 43)
   })
-  face.draw(true)
+  face.draw()
   add(g, new THREE.PlaneGeometry(0.42, 0.13), new THREE.MeshBasicMaterial({ map: face.map }), 0.28, 0.05, z + 0.004).castShadow = false
   const button = new RoundedBoxGeometry(0.09, 0.04, 0.03, 2, 0.008)
   for (let i = 0; i < 5; i++) add(g, button, mat.steel, 0.6 + i * 0.115, 0.06, z)
   for (let i = 0; i < 9; i++) add(g, new THREE.BoxGeometry(0.05, 0.022, 0.02), mat.steel, -0.95 + i * 0.085, -0.095, z)
   add(g, new THREE.CylinderGeometry(0.035, 0.035, 0.03, 20).rotateX(Math.PI / 2), mat.steel, 0.98, -0.09, z)
-  return { group: g, setClock: face.draw }
+  return g
 }
 
 // ── AV cart ─────────────────────────────────────────────────────────────────

@@ -1,7 +1,5 @@
 /* Shared look for the episode charts: chalk on dark graph paper, readable type.
    Loaded after each chart's own styles, which set only its layout. */
-@import url('https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap');
-
 html, body { background: transparent; }
 .scanlines, .bar-pixels, .code-block::before { display: none; }
 
@@ -17,7 +15,7 @@ html, body { background: transparent; }
   border: 1px solid #3a2e4d;
 }
 .title, .pfr-title, .retro-title {
-  font: 400 23px/1.25 'Permanent Marker', cursive;
+  font: 700 19px/1.3 'Helvetica Neue', Arial, sans-serif;
   letter-spacing: 0;
   text-transform: none;
   color: #ebe2d2;
@@ -32,7 +30,7 @@ html, body { background: transparent; }
 /* Venn */
 svg text { font: 400 13px 'Helvetica Neue', Arial, sans-serif; }
 svg text[font-size='10'] { font-size: 12.5px; font-weight: 700; }
-svg text[font-size='13'] { font: 400 21px 'Permanent Marker', cursive; }
+svg text[font-size='13'] { font: 700 17px 'Helvetica Neue', Arial, sans-serif; }
 
 /* Stickiness bars */
 .bar-label { width: 104px; min-width: 104px; font: 700 13px/1.3 'Helvetica Neue', Arial, sans-serif; }
@@ -47,7 +45,7 @@ svg text[font-size='13'] { font: 400 21px 'Permanent Marker', cursive; }
 .check-tag { font: 600 12px/1.3 'Helvetica Neue', Arial, sans-serif; }
 .ghost-title { font: italic 400 13px/1.35 'Helvetica Neue', Arial, sans-serif; text-align: center; }
 .summary-label { font: 600 13px/1.3 'Helvetica Neue', Arial, sans-serif; margin-bottom: 6px; }
-.summary-val { font: 400 27px/1.2 'Permanent Marker', cursive; }
+.summary-val { font: 700 25px/1.2 'Helvetica Neue', Arial, sans-serif; }
 
 /* Payment flow */
 .pfr-title { margin-bottom: 24px; }
@@ -64,7 +62,7 @@ svg text[font-size='13'] { font: 400 21px 'Permanent Marker', cursive; }
 
 @media (max-width: 520px) {
   .wrap, .pfr-wrap, .retro-wrap { padding: 22px 14px 16px; }
-  .title, .pfr-title, .retro-title { font-size: 20px; }
+  .title, .pfr-title, .retro-title { font-size: 18px; }
   .wrap { overflow-x: auto; }
   svg[viewBox='0 0 700 460'] { min-width: 560px; }
   .cols, .summary-row { gap: 10px; }

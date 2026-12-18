@@ -124,7 +124,7 @@ function Spine({ ep, label }) {
   return (
     <Link to={`/episode/${ep.id}`} className="episode-spine" style={{ '--stripe': ACCENTS[accentIndex(ep)] }}>
       <small>{label}</small>
-      <strong>{ep.spineTitle || ep.title}</strong>
+      <strong>{ep.title}</strong>
       <span>{number(ep)}</span>
     </Link>
   )

@@ -32,10 +32,19 @@
   background: linear-gradient(transparent, rgba(16, 6, 30, 0.9));
   pointer-events: none;
 }
+/* and the header readable over the books */
+.shelf-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 130px;
+  background: linear-gradient(rgba(16, 6, 30, 0.78), transparent);
+  pointer-events: none;
+}
 .shelf-stage:focus { outline: none; }
 .shelf-stage:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
 
-.shelf-flat { padding: 92px 48px 48px; }
+.shelf-flat { padding: 110px 48px 48px; }
 
 .shelf-loading {
   position: absolute;
@@ -68,12 +77,13 @@
 
 .shelf-layouts {
   position: absolute;
-  top: 24px;
-  right: 48px;
+  top: 27px;
+  right: 148px; /* leaves room for About */
   display: flex;
+  gap: 3px;
+  z-index: 1;
   transition: opacity 200ms ease, visibility 200ms;
 }
-.shelf-layouts button + button { border-left: 0; }
 .shelf-layouts.is-hidden { opacity: 0; visibility: hidden; }
 
 .shelf-caption {
@@ -104,9 +114,8 @@
 .shelf-actions { display: flex; gap: 8px; flex: none; }
 
 @media (max-width: 860px) {
-  .shelf-flat { padding: 24px 20px 48px; }
-  .shelf-layouts { top: 12px; left: 20px; right: 20px; }
-  .shelf-layouts button { flex: 1; padding: 0 4px; font-size: 8px; }
+  .shelf-flat { padding: 88px 20px 48px; }
+  .shelf-layouts { top: 74px; left: 18px; right: auto; }
   .shelf-caption { left: 20px; right: 20px; bottom: 20px; flex-direction: column; align-items: stretch; gap: 14px; }
   .shelf-title strong { font-size: 11px; }
   .shelf-actions { flex-wrap: wrap; }
@@ -118,15 +127,11 @@
   .shelf *, .shelf-loading span { transition: none; animation: none; }
 }
 
+/* The shelf says it; this is for screen readers and search */
 .archive-heading {
   position: absolute;
-  top: 48px;
-  left: 48px;
-  z-index: 1;
-  font: 400 10px/92px 'Press Start 2P', monospace;
-  color: var(--purple);
-  pointer-events: none;
-}
-@media (max-width: 860px) {
-  .archive-heading { position: static; padding: 18px 20px 2px; line-height: 1.8; }
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }

@@ -14,7 +14,6 @@ const CART_X = -1.05
 const CASE_SCALE = 0.4
 const CASE = new THREE.Vector3(1.98, FLOOR - CASE_BOTTOM * CASE_SCALE, 0.33)
 const ZOOM_SECONDS = 2.1
-const NAV_HEIGHT = 48
 const { damp, lerp } = THREE.MathUtils
 
 // An 80s den after dark: a TV on an AV cart, a wall of notes and
@@ -189,9 +188,7 @@ export default class RoomScene {
     }
 
     // Where the zoom ends: the archive's camera, scaled down to the bookcase.
-    // The archive sits below the nav bar, so its picture is a little shorter.
-    const top = NAV_HEIGHT + (w <= 860 ? 38 : 0)
-    const stage = Math.max(h - top, 460)
+    const stage = Math.max(h, 460)
     const stageAspect = w / stage
     const x = CASE.x + tapeX(firstView('shelf', stageAspect, MIN_TAPES)) * CASE_SCALE
     this.to = {
@@ -200,7 +197,7 @@ export default class RoomScene {
       rise: CAMERA_Y * CASE_SCALE,
       z: CASE.z + cameraDistance(stageAspect) * CASE_SCALE,
       fov: (Math.atan((VIEW / 2) * (h / stage)) * 360) / Math.PI,
-      drop: top + stage / 2 - h / 2,
+      drop: stage / 2 - h / 2,
     }
     this.board.layout(narrow)
     this.renderer.shadowMap.needsUpdate = true

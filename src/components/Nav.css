@@ -1,0 +1,83 @@
+/* Embossed plastic tape, as from an 80s label maker */
+.punch-label,
+.shelf .shelf-layouts button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 2px;
+  font: 700 12px/1 'Arial Rounded MT Bold', 'Helvetica Neue', Arial, sans-serif;
+  letter-spacing: 0.2em;
+  text-indent: 0.2em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: #f4f1ea;
+  text-shadow: 0 0 2px rgba(255, 255, 255, 0.55), 0 1px 0 rgba(0, 0, 0, 0.7);
+  background: linear-gradient(#34323a, #1a191e 18%, #141317 82%, #26242b);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.55);
+  position: relative;
+  cursor: pointer;
+  transition: background 100ms ease, transform 100ms ease;
+}
+/* Bigger to tap than it looks */
+.punch-label::after,
+.shelf .shelf-layouts button::after { content: ''; position: absolute; inset: -8px -3px; }
+.punch-label:hover,
+.shelf .shelf-layouts button:hover:not(:disabled, [aria-pressed='true']) { color: #fff; transform: translateY(-1px); }
+.punch-label[aria-current='page'],
+.shelf .shelf-layouts button[aria-pressed='true'] {
+  color: #fff;
+  background: linear-gradient(#e0603a, #c1401c 18%, #ad3614 82%, #cf5230);
+}
+.punch-label:focus-visible,
+.nav-name:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+
+.nav {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  height: 84px;
+  padding: 0 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(var(--bg-base) 62%, transparent);
+  pointer-events: none;
+  animation: nav-in 500ms ease backwards;
+}
+.nav.is-over-shelf { background: none; }
+.nav a { pointer-events: auto; }
+@keyframes nav-in { from { opacity: 0; } }
+
+.nav-name {
+  display: block;
+  text-decoration: none;
+  transform: rotate(-1.6deg);
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.5));
+  transition: transform 140ms ease;
+}
+.nav-name:hover { transform: rotate(0deg); }
+.nav-name span {
+  display: block;
+  padding: 9px 24px 8px;
+  font: 400 21px/1.15 'Permanent Marker', cursive;
+  white-space: nowrap;
+  color: #1b1d2e;
+  background:
+    repeating-linear-gradient(91deg, rgba(255, 250, 225, 0.16) 0 2px, transparent 2px 7px, rgba(90, 64, 20, 0.07) 7px 9px, transparent 9px 15px),
+    #d9c690;
+  /* torn ends */
+  clip-path: polygon(1.5% 0, 100% 0, 98.6% 14%, 99.8% 30%, 98.4% 46%, 99.6% 64%, 98.6% 82%, 99.4% 100%, 0.6% 100%, 1.8% 84%, 0.4% 66%, 1.6% 48%, 0.2% 30%, 1.4% 14%);
+}
+.nav-links { display: flex; gap: 10px; }
+
+@media (max-width: 860px) {
+  .nav { height: 68px; padding: 0 18px; }
+  .nav-name span { font-size: 16px; padding: 8px 16px 7px; }
+  .nav-links { gap: 8px; }
+  .punch-label { padding: 0 9px; font-size: 11px; letter-spacing: 0.14em; text-indent: 0.14em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav, .nav-name, .punch-label { animation: none; transition: none; }
+}

@@ -14,12 +14,11 @@ export default function ArchivePage() {
       transition={{ duration: 0.3 }}
       style={{
         minHeight: '100dvh',
-        paddingTop: 48,
         display: 'flex',
         flexDirection: 'column',
       }}
     >
-      <h1 className="archive-heading">{'// THE ARCHIVE'}</h1>
+      <h1 className="archive-heading">Episode archive</h1>
       <ArchiveShelf episodes={shelfOrder} />
     </motion.div>
   )

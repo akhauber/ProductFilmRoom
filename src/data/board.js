@@ -5,7 +5,6 @@
 //        sticky / card / torn   handwriting; the first line is written big
 //        play   the drawn-up basketball play
 //        motto  a quote held up with tape; `underline` picks the line to stress
-//        napkin the first sketch of Product Film Room
 //        hero   an instant photo of someone you admire
 //        arrow  a taped scrap with an arrow, to point one thing at another
 // wide   [x, y] on a computer. The TV covers roughly x -3 to 0.6, y below 2.4,
@@ -41,8 +40,6 @@ export const BOARD = [
   { id: 'problem', kind: 'motto', size: [0.92, 0.94], paper: '#d9b98a', lines: ['fall in love', 'with the', 'PROBLEM', 'not the solution'], underline: 2, wide: [1.2, 2.32] },
   { id: 'win', kind: 'motto', size: [1.36, 0.64], lines: ['the work', 'IS THE WIN'], underline: 1, wide: [-4.24, -0.04], narrow: [-0.5, 4.04] },
   { id: 'process', kind: 'motto', size: [0.86, 0.86], paper: '#d9b98a', lines: ['stay', 'in', 'PROCESS'], underline: 2, wide: [5.14, 0.16] },
-
-  { id: 'napkin', kind: 'napkin', wide: [5.12, -0.96] },
 
   // Heroes. Photos live in /public/people/. `focus` is how far down the photo the
   // crop is centred (0 top, 1 bottom); add a `caption` to write underneath.

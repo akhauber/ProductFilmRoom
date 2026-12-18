@@ -4,6 +4,10 @@
 //        photo  an episode's artwork, by episode id, with a caption
 //        sticky / card / torn   handwriting; the first line is written big
 //        play   the drawn-up basketball play
+//        motto  a quote held up with tape; `underline` picks the line to stress
+//        napkin the first sketch of Product Film Room
+//        hero   an instant photo of someone you admire
+//        arrow  a taped scrap with an arrow, to point one thing at another
 // wide   [x, y] on a computer. The TV covers roughly x -3 to 0.6, y below 2.4,
 //        and the bookcase x 1.5 to 4.6, y below 1.7.
 // narrow [x, y] on a phone; leave it out to hide the item there.
@@ -21,39 +25,44 @@ export const BOARD = [
   // EP. 002
   { id: 'stripe', kind: 'logo', company: 'STRIPE', wide: [-2.2, 2.86], narrow: [-2.7, 3.92] },
   { id: 'play', kind: 'play', wide: [-1.16, 3.2], narrow: [-1.64, 3.82] },
-  { id: 'lines', kind: 'sticky', color: '#efd45a', lines: ['7 lines', 'of code'], wide: [-0.16, 2.86], narrow: [-0.56, 4.08] },
+  { id: 'lines', kind: 'sticky', color: '#efd45a', lines: ['7 lines', 'of code'], wide: [-0.16, 2.86] },
   { id: 'paypal', kind: 'logo', company: 'PAYPAL', wide: [0.72, 3.2] },
-  { id: 'tape2', kind: 'photo', episode: 2, caption: 'stripe vs paypal', wide: [1.2, 2.16] },
   { id: 'hide', kind: 'torn', lines: ['hide the', 'hard part', 'weeks', '-> hours'], wide: [1.02, 0.96] },
 
   // EP. 001
   { id: 'insta', kind: 'logo', company: 'INSTAGRAM', wide: [1.84, 3.06], narrow: [0.42, 3.74] },
-  { id: 'tape1', kind: 'photo', episode: 1, caption: 'instagram', wide: [2.76, 2.6] },
-  { id: 'upload', kind: 'card', lines: ['uploads while', 'you type the caption'], wide: [3.8, 3.14], narrow: [-2.2, 4.84] },
-  { id: 'sticky62', kind: 'sticky', color: '#93c3dd', lines: ['62%', 'DAU / MAU', 'how???'], circle: 0, wide: [3.7, 2.36] },
-  { id: 'airport', kind: 'torn', lines: ['longer', 'walk', '= 0 complaints', '(houston airport)'], wide: [4.86, 2.5] },
-  { id: 'feels', kind: 'sticky', color: '#f2a354', lines: ['FEELS fast', '>', 'IS fast'], wide: [5.16, 1.28], narrow: [-0.2, 4.98] },
+  { id: 'upload', kind: 'card', lines: ['uploads while', 'you type the caption'], wide: [3.72, 3.14] },
+  { id: 'sticky62', kind: 'sticky', color: '#93c3dd', lines: ['62%', 'DAU / MAU', 'how???'], circle: 0, wide: [3.86, 2.3] },
+  { id: 'airport', kind: 'torn', lines: ['longer', 'walk', '= 0 complaints', '(houston airport)'], wide: [4.98, 2.5] },
+  { id: 'feels', kind: 'sticky', color: '#f2a354', lines: ['FEELS fast', '>', 'IS fast'], wide: [5.16, 1.28] },
 
-  // What's next
-  { id: 'next', kind: 'sticky', color: '#efd45a', lines: ['next', 'tape?'], circle: 1, wide: [-4.3, -0.14] },
-  { id: 'figma', kind: 'logo', company: 'FIGMA', wide: [-5.22, -0.62] },
-  { id: 'notion', kind: 'logo', company: 'NOTION', wide: [-3.42, -0.26] },
-  { id: 'anthropic', kind: 'logo', company: 'ANTHROPIC', wide: [-4.0, -1.14] },
+  // Words to work by, taped up rather than pinned
+  { id: 'yc', kind: 'motto', size: [1.34, 0.66], lines: ['make something', 'PEOPLE WANT'], underline: 1, wide: [2.48, 2.4], narrow: [-1.95, 4.44] },
+  { id: 'problem', kind: 'motto', size: [0.92, 0.94], paper: '#d9b98a', lines: ['fall in love', 'with the', 'PROBLEM', 'not the solution'], underline: 2, wide: [1.2, 2.32] },
+  { id: 'win', kind: 'motto', size: [1.36, 0.64], lines: ['the work', 'IS THE WIN'], underline: 1, wide: [-4.24, -0.04], narrow: [-0.5, 4.04] },
+  { id: 'process', kind: 'motto', size: [0.86, 0.86], paper: '#d9b98a', lines: ['stay', 'in', 'PROCESS'], underline: 2, wide: [5.14, 0.16] },
+
+  { id: 'napkin', kind: 'napkin', wide: [5.12, -0.96] },
+
+  // Heroes. Photos live in /public/people/. `focus` is how far down the photo the
+  // crop is centred (0 top, 1 bottom); add a `caption` to write underneath.
+  { id: 'steve', kind: 'hero', image: '/people/steve.jpg', wide: [-5.0, -1.1] },
+  { id: 'rick', kind: 'hero', image: '/people/rick.jpg', focus: 0.16, wide: [-3.68, -1.14] },
+  { id: 'arrow', kind: 'arrow', wide: [-4.34, -1.12] },
 ]
 
 // String between two pins, by id. A pair is skipped if either isn't showing.
 export const STRINGS = [
   // each episode's own web
   ['ramp', 'tape3'], ['tape3', 'capital'], ['money', 'user'], ['user', 'grad'], ['brex', 'capital'], ['capital', 'cut'],
-  ['stripe', 'play'], ['paypal', 'tape2'], ['tape2', 'hide'],
-  ['insta', 'tape1'], ['tape1', 'sticky62'], ['upload', 'tape1'], ['sticky62', 'airport'], ['airport', 'feels'],
-  ['next', 'figma'], ['next', 'notion'], ['next', 'anthropic'],
+  ['stripe', 'play'], ['lines', 'hide'],
+  ['insta', 'sticky62'], ['upload', 'sticky62'], ['sticky62', 'airport'], ['airport', 'feels'],
   // and the long ones, where one story explains another
-  ['ramp', 'cut'], ['brex', 'play'], ['lines', 'tape2'], ['play', 'insta'], ['user', 'next'], ['paypal', 'upload'],
+  ['ramp', 'cut'], ['brex', 'play'], ['lines', 'paypal'], ['play', 'insta'], ['grad', 'steve'], ['cut', 'rick'], ['paypal', 'upload'],
 ]
 
 // Phones pin fewer things closer together, so they get their own string
 export const STRINGS_NARROW = [
-  ['ramp', 'tape3'], ['tape3', 'brex'], ['user', 'stripe'], ['stripe', 'play'], ['play', 'tape3'], ['lines', 'insta'],
-  ['insta', 'brex'], ['upload', 'lines'], ['feels', 'insta'],
+  ['ramp', 'tape3'], ['tape3', 'brex'], ['user', 'stripe'], ['stripe', 'play'], ['play', 'tape3'], ['play', 'insta'],
+  ['insta', 'brex'],
 ]

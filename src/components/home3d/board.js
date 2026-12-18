@@ -11,6 +11,7 @@ const PINS = ['#d8302a', '#f0b41c', '#2f6fd0', '#2f9a48', '#f1ebda', '#ff6b35']
 
 const SIZES = {
   logo: [0.66, 0.66], photo: [0.8, 0.92], sticky: [0.76, 0.76], card: [1.0, 0.62], torn: [0.8, 0.96], play: [1.0, 0.72],
+  motto: [1, 0.7], napkin: [0.9, 0.9], hero: [0.88, 1.02], arrow: [0.6, 0.36],
 }
 
 function sr(seed) {
@@ -98,7 +99,7 @@ function age(ctx, w, h, strength) {
   ctx.fillRect(0, 0, w, h)
 }
 
-function fitImage(ctx, img, x, y, w, h, cover) {
+function fitImage(ctx, img, x, y, w, h, cover, focus = 0.5) {
   const iw = img.naturalWidth || 1
   const ih = img.naturalHeight || 1
   const s = cover ? Math.max(w / iw, h / ih) : Math.min(w / iw, h / ih)
@@ -106,7 +107,7 @@ function fitImage(ctx, img, x, y, w, h, cover) {
   ctx.beginPath()
   ctx.rect(x, y, w, h)
   ctx.clip()
-  ctx.drawImage(img, x + (w - iw * s) / 2, y + (h - ih * s) / 2, iw * s, ih * s)
+  ctx.drawImage(img, x + (w - iw * s) / 2, y + (h - ih * s) * focus, iw * s, ih * s)
   ctx.restore()
 }
 
@@ -230,9 +231,114 @@ const paint = {
   },
 }
 
+Object.assign(paint, {
+  motto(ctx, w, h, item, seed) {
+    sheet(ctx, w, h, item.paper ?? '#efe8d6', seed, true)
+    const { lines } = item
+    const gap = (h * 0.8) / lines.length
+    lines.forEach((line, i) => {
+      const loud = line === line.toUpperCase()
+      const y = h * 0.1 + gap * (i + 0.5)
+      const made = write(ctx, line, w / 2, y, w * 0.86, loud ? gap * 0.98 : gap * 0.8, MARKER, item.underline === i ? RED : INK, (sr(seed + i) - 0.5) * 0.035)
+      if (item.underline === i) {
+        const under = y + made.size * 0.46
+        stroke(ctx, Array.from({ length: 9 }, (_, k) => [w / 2 - made.width / 2 + (k / 8) * made.width, under + Math.sin(k * 1.4) * 2]), RED, 6, seed)
+      }
+    })
+    age(ctx, w, h, 0.24)
+  },
+
+  // Product Film Room, as first drawn on a napkin
+  napkin(ctx, w, h, item, seed) {
+    sheet(ctx, w, h, '#ebe6dc', seed)
+    // Embossed border, folds and a coffee ring
+    ctx.strokeStyle = 'rgba(120,110,95,0.35)'
+    ctx.lineWidth = 2
+    ctx.setLineDash([3, 6])
+    for (const m of [14, 22, 30]) ctx.strokeRect(m, m, w - m * 2, h - m * 2)
+    ctx.setLineDash([])
+    ctx.fillStyle = 'rgba(90,80,70,0.16)'
+    ctx.fillRect(w / 2, 0, 2, h)
+    ctx.fillRect(0, h / 2, w, 2)
+    for (const [r, a] of [[58, 0.34], [54, 0.2], [61, 0.14]]) {
+      ctx.strokeStyle = `rgba(110,62,22,${a})`
+      ctx.lineWidth = 5
+      ctx.beginPath()
+      ctx.arc(w * 0.83, h * 0.84, r, 0.3, 5.9)
+      ctx.stroke()
+    }
+    const blue = '#1f3f8f'
+    const line = (points, width = 5) => stroke(ctx, points, blue, width, seed + points.length)
+    // A TV with a play button
+    line([[w * 0.2, h * 0.2], [w * 0.8, h * 0.19], [w * 0.81, h * 0.56], [w * 0.19, h * 0.57], [w * 0.2, h * 0.2]])
+    line([[w * 0.34, h * 0.57], [w * 0.29, h * 0.65]])
+    line([[w * 0.66, h * 0.57], [w * 0.71, h * 0.65]])
+    line([[w * 0.36, h * 0.29], [w * 0.36, h * 0.47], [w * 0.5, h * 0.38], [w * 0.36, h * 0.29]])
+    write(ctx, 'why??', w * 0.65, h * 0.38, w * 0.26, 70, MARKER, RED, -0.12)
+    write(ctx, 'film room', w * 0.44, h * 0.755, w * 0.66, 84, MARKER, blue, -0.04)
+    write(ctx, 'but for products', w * 0.42, h * 0.89, w * 0.66, 84, PEN, blue, -0.04)
+    age(ctx, w, h, 0.14)
+  },
+
+  // Points both ways: each has something to say to the other
+  arrow(ctx, w, h, item, seed) {
+    sheet(ctx, w, h, '#efe8d6', seed, true)
+    const y = h * 0.56
+    const l = w * 0.12
+    const e = w * 0.88
+    const red = (points) => stroke(ctx, points, RED, 9, seed + points[0][0])
+    red(Array.from({ length: 10 }, (_, i) => [l + (i / 9) * (e - l), y - Math.sin((i / 9) * Math.PI) * h * 0.1]))
+    red([[l + 30, y - 30], [l, y], [l + 34, y + 22]])
+    red([[e - 34, y - 28], [e, y], [e - 30, y + 24]])
+    age(ctx, w, h, 0.2)
+  },
+
+  // An instant photo of someone admired
+  hero(ctx, w, h, item, seed, img) {
+    sheet(ctx, w, h, '#eee8da', seed)
+    const m = w * 0.07
+    const pw = w - m * 2
+    const ph = h * 0.7
+    ctx.fillStyle = '#17101f'
+    ctx.fillRect(m, m, pw, ph)
+    if (img) fitImage(ctx, img, m, m, pw, ph, true, item.focus)
+    ctx.fillStyle = 'rgba(255,190,120,0.1)'
+    ctx.fillRect(m, m, pw, ph)
+    const shine = ctx.createLinearGradient(m, m, w * 0.8, ph)
+    shine.addColorStop(0, 'rgba(255,255,255,0.2)')
+    shine.addColorStop(0.45, 'rgba(255,255,255,0)')
+    ctx.fillStyle = shine
+    ctx.fillRect(m, m, pw, ph)
+    if (item.caption) write(ctx, item.caption, w / 2, h * 0.885, w * 0.7, 62, MARKER, INK, -0.03)
+    age(ctx, w, h, 0.18)
+  },
+})
+
 // ── Pins and string ─────────────────────────────────────────────────────────
 const pinShape = [[0, 0], [0.03, 0], [0.033, 0.012], [0.019, 0.022], [0.016, 0.052], [0.032, 0.064], [0.034, 0.078], [0, 0.084]]
 const STRING_Z = 0.052
+
+// Torn at both ends, with a faint crinkle
+function maskingTape() {
+  const c = document.createElement('canvas')
+  c.width = 240
+  c.height = 84
+  const ctx = c.getContext('2d')
+  ctx.fillStyle = '#d8c48e'
+  ctx.beginPath()
+  for (let i = 0; i <= 10; i++) ctx.lineTo(4 + sr(i + 3) * 9, (i / 10) * 84)
+  for (let i = 10; i >= 0; i--) ctx.lineTo(236 - sr(i + 30) * 9, (i / 10) * 84)
+  ctx.closePath()
+  ctx.fill()
+  ctx.globalCompositeOperation = 'source-atop'
+  for (let i = 0; i < 70; i++) {
+    ctx.fillStyle = i % 2 ? 'rgba(255,250,225,0.16)' : 'rgba(90,64,20,0.1)'
+    ctx.fillRect(sr(i) * 240, 0, 1 + sr(i + 9) * 4, 84)
+  }
+  const map = new THREE.CanvasTexture(c)
+  map.colorSpace = THREE.SRGBColorSpace
+  return map
+}
 
 export function createBoard({ items, strings, stringsNarrow, companies, episodes, urlFor, onChange }) {
   const group = new THREE.Group()
@@ -240,6 +346,9 @@ export function createBoard({ items, strings, stringsNarrow, companies, episodes
   const pinMaterials = PINS.map((color) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.25, clearcoat: 1 }))
   const yarn = new THREE.MeshStandardMaterial({ color: 0xc4231c, roughness: 0.85 })
   const knot = new THREE.TorusGeometry(0.023, 0.009, 8, 18)
+
+  const tapeGeometry = new THREE.PlaneGeometry(0.3, 0.105)
+  const tapeMaterial = new THREE.MeshStandardMaterial({ map: maskingTape(), alphaTest: 0.5, roughness: 0.8 })
 
   const pinned = new Map()
   items.forEach((item, i) => {
@@ -257,7 +366,9 @@ export function createBoard({ items, strings, stringsNarrow, companies, episodes
       src = ep.coverPath || ep.graphicPath
     }
 
-    const [w, h] = SIZES[item.kind]
+    if (item.kind === 'hero') src = item.image
+
+    const [w, h] = item.size ?? SIZES[item.kind]
     const c = document.createElement('canvas')
     c.width = Math.round(w * PX)
     c.height = Math.round(h * PX)
@@ -281,7 +392,8 @@ export function createBoard({ items, strings, stringsNarrow, companies, episodes
     // Held at the top, so the bottom lifts off the wall
     const geometry = new THREE.PlaneGeometry(w, h, 10, 10)
     const p = geometry.attributes.position
-    const curl = (item.kind === 'photo' ? 0.015 : 0.05) + sr(seed + 20) * 0.07
+    const taped = ['motto', 'arrow'].includes(item.kind)
+    const curl = (taped || ['photo', 'hero'].includes(item.kind) ? 0.012 : 0.05) + sr(seed + 20) * 0.07
     const lean = sr(seed + 50) > 0.5 ? 1 : -1
     for (let k = 0; k < p.count; k++) {
       const down = 0.5 - p.getY(k) / h
@@ -291,15 +403,26 @@ export function createBoard({ items, strings, stringsNarrow, companies, episodes
     }
     geometry.computeVertexNormals()
     const paper = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({
-      map, alphaTest: 0.5, side: THREE.DoubleSide, roughness: item.kind === 'photo' ? 0.4 : 0.92,
+      map, alphaTest: 0.5, side: THREE.DoubleSide, roughness: ['photo', 'hero'].includes(item.kind) ? 0.4 : 0.92,
     }))
-    paper.position.z = 0.012 + (i % 3) * 0.004
+    paper.position.z = 0.012 + (i % 3) * 0.004 + (item.kind === 'arrow' ? 0.085 : 0)
     paper.rotation.z = (sr(seed * 7 + 6) - 0.5) * 0.3
 
-    const pin = new THREE.Mesh(pinGeometry, pinMaterials[i % PINS.length])
-    pin.position.z = 0.014
     const node = new THREE.Group()
-    node.add(paper, pin)
+    node.add(paper)
+    if (taped) {
+      for (const side of item.kind === 'arrow' ? [0] : [-1, 1]) {
+        const strip = new THREE.Mesh(tapeGeometry, tapeMaterial)
+        strip.position.set(side * (w / 2 - 0.05), side ? h * 0.04 : h * 0.07, 0.034)
+        if (!side) strip.scale.setScalar(0.7)
+        strip.rotation.z = side ? side * -(0.6 + sr(seed * 3 + side) * 0.3) : 1.45
+        paper.add(strip)
+      }
+    } else {
+      const pin = new THREE.Mesh(pinGeometry, pinMaterials[i % PINS.length])
+      pin.position.z = 0.014
+      node.add(pin)
+    }
     node.traverse((o) => { o.castShadow = o.receiveShadow = true })
     group.add(node)
     pinned.set(item.id, { node, item, drop: h * 0.43 })

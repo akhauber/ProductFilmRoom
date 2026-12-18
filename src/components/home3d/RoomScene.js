@@ -3,7 +3,6 @@ import { BOARD, STRINGS, STRINGS_NARROW } from '../../data/board'
 import { CASE_BOTTOM, createBookcase, tapeX } from '../shelf3d/bookcase'
 import { CAMERA_Y, FOV, MIN_TAPES, VIEW, cameraDistance, firstView } from '../shelf3d/layouts'
 import { createStudio } from '../shelf3d/studio'
-import { createBasketball } from './basketball'
 import { createBoard } from './board'
 import { CART, TV, VCR_H, createCart, createMaterials, createTapeRow, createTv, createVcr } from './props'
 import { createScreen } from './screen'
@@ -135,13 +134,10 @@ export default class RoomScene {
     bookcase.add(createTapeRow([...episodes].sort((a, b) => a.id - b.id), slots, mat))
     bookcase.scale.setScalar(CASE_SCALE)
     bookcase.position.copy(CASE)
-    const ball = createBasketball(0.5)
-    ball.position.set(1.22, FLOOR + 0.5, 1.75)
-
     this.board = createBoard({
       items: BOARD, strings: STRINGS, stringsNarrow: STRINGS_NARROW, companies, episodes, urlFor, onChange: refresh,
     })
-    scene.add(cart, bookcase, ball, this.board.group)
+    scene.add(cart, bookcase, this.board.group)
     this.doors = [tv, bookcase]
     refresh()
   }

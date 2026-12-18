@@ -32,7 +32,6 @@ link `paper.css` after their own styles to match the page.
 
 - `RoomScene.js`: camera, lights and the zoom into the bookcase
 - `props.js`: TV, cart and VCRs
-- `basketball.js`: the ball
 - `board.js`: the wall of logos, notes, photos and string. Edit what it says in `src/data/board.js`
 - `screen.js`: the title card, static and episode artwork on the TV
 - `walls.js`: panelling, carpet and light through the blinds

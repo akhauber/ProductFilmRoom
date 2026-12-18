@@ -84,54 +84,32 @@ export function createWalls(floorY) {
   skirting.position.set(0, floorY + 0.12, 0.035)
   skirting.receiveShadow = true
 
-  // Shag carpet
+  // Plain carpet: one colour, with just enough pile to look soft
   const shag = surface(1024, 1024, (ctx) => {
-    ctx.fillStyle = '#4a2038'
+    ctx.fillStyle = '#3a2a2b'
     ctx.fillRect(0, 0, 1024, 1024)
-    for (let i = 0; i < 26000; i++) {
+    for (let i = 0; i < 22000; i++) {
       const x = sr(i) * 1024
       const y = sr(i + 0.37) * 1024
       const a = sr(i + 0.71) * Math.PI * 2
-      ctx.strokeStyle = ['rgba(24,8,20,0.5)', 'rgba(118,58,78,0.4)', 'rgba(150,72,44,0.28)'][i % 3]
-      ctx.lineWidth = 1.6
+      ctx.strokeStyle = i % 2 ? 'rgba(0,0,0,0.1)' : 'rgba(255,225,215,0.035)'
+      ctx.lineWidth = 1.5
       ctx.beginPath()
       ctx.moveTo(x, y)
-      ctx.lineTo(x + Math.cos(a) * 9, y + Math.sin(a) * 9)
+      ctx.lineTo(x + Math.cos(a) * 7, y + Math.sin(a) * 7)
       ctx.stroke()
     }
   })
   shag.repeat.set(7, 4)
   const floor = new THREE.Mesh(
     new THREE.PlaneGeometry(26, 15),
-    new THREE.MeshStandardMaterial({ map: shag, bumpMap: shag, bumpScale: 3, roughness: 1 }),
+    new THREE.MeshStandardMaterial({ map: shag, bumpMap: shag, bumpScale: 1.2, roughness: 1 }),
   )
   floor.rotation.x = -Math.PI / 2
   floor.position.set(0, floorY, 7.5)
   floor.receiveShadow = true
 
-  // Round rug in the tape-label colours
-  const rug = surface(1024, 1024, (ctx) => {
-    const bands = ['#ff6b35', '#2d1b5e', '#ffd700', '#7a2f1c', '#e2d8bf', '#4a2d8a', '#ff6b35', '#2a1220']
-    bands.forEach((c, i) => {
-      ctx.fillStyle = c
-      ctx.beginPath()
-      ctx.arc(512, 512, 508 - i * 60, 0, 7)
-      ctx.fill()
-    })
-    for (let i = 0; i < 16000; i++) {
-      ctx.fillStyle = i % 2 ? 'rgba(0,0,0,0.16)' : 'rgba(255,240,220,0.1)'
-      ctx.fillRect(sr(i) * 1024, sr(i + 0.5) * 1024, 4, 4)
-    }
-  })
-  const mat = new THREE.Mesh(
-    new THREE.CircleGeometry(2.7, 72),
-    new THREE.MeshStandardMaterial({ map: rug, color: 0x9a8a8a, roughness: 1 }),
-  )
-  mat.rotation.x = -Math.PI / 2
-  mat.position.set(-0.9, floorY + 0.012, 1.9)
-  mat.receiveShadow = true
-
-  g.add(wall, skirting, floor, mat)
+  g.add(wall, skirting, floor)
   return g
 }
 

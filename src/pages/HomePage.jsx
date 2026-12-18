@@ -61,6 +61,8 @@ export default function HomePage() {
           reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
           onExplore: explore,
         })
+        await scene.prepare()
+        if (cancelled) return
         sceneRef.current = scene
         setStatus('ready')
         // Have the archive ready for when the bookcase is reached

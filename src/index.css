@@ -1,4 +1,12 @@
-@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Permanent+Marker&family=Reenie+Beanie&family=Covered+By+Your+Grace&family=Rock+Salt&family=Nothing+You+Could+Do&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap');
+/* Served from the site itself, so text doesn't wait on another server. Licences
+   are listed in public/fonts/README.md. */
+@font-face { font-family: 'Press Start 2P'; font-weight: 400; font-display: swap; src: url('/fonts/press-start-2p.woff2') format('woff2'); }
+@font-face { font-family: 'Permanent Marker'; font-weight: 400; font-display: swap; src: url('/fonts/permanent-marker.woff2') format('woff2'); }
+@font-face { font-family: 'Reenie Beanie'; font-weight: 400; font-display: swap; src: url('/fonts/reenie-beanie.woff2') format('woff2'); }
+@font-face { font-family: 'Covered By Your Grace'; font-weight: 400; font-display: swap; src: url('/fonts/covered-by-your-grace.woff2') format('woff2'); }
+@font-face { font-family: 'Rock Salt'; font-weight: 400; font-display: swap; src: url('/fonts/rock-salt.woff2') format('woff2'); }
+@font-face { font-family: 'Nothing You Could Do'; font-weight: 400; font-display: swap; src: url('/fonts/nothing-you-could-do.woff2') format('woff2'); }
+@font-face { font-family: 'Source Serif 4'; font-weight: 200 900; font-display: swap; src: url('/fonts/source-serif-4.woff2') format('woff2'); }
 
 :root {
   --bg-base: #1a0a2e;

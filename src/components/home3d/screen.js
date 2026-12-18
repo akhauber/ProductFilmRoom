@@ -118,9 +118,13 @@ export function createScreen(artUrls, still) {
   title.colorSpace = THREE.SRGBColorSpace
   title.anisotropy = 8
 
+  // The first cut is seconds away, so the artwork is fetched after the room
+  // has had first call on the connection.
   const arts = []
-  const loader = new THREE.TextureLoader()
-  if (!still) {
+  let asked = still
+  const loadArt = () => {
+    asked = true
+    const loader = new THREE.TextureLoader()
     artUrls.forEach((url) => loader.load(url, (tex) => {
       tex.colorSpace = THREE.SRGBColorSpace
       arts.push(tex)
@@ -157,6 +161,7 @@ export function createScreen(artUrls, still) {
     material,
     update(time) {
       if (still) return
+      if (!asked && time > 1.5) loadArt()
       uniforms.time.value = time
       uniforms.power.value = Math.min(1, Math.max(0, (time - 0.5) / 0.7))
       if (Math.floor(time) !== second) {

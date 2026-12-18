@@ -11,8 +11,8 @@ export const episodes = [
     description: "From 2018 to 2021, Brex was the default corporate card for funded startups. Then Ramp launched, hit a $32B valuation, and 4,200 companies switched over. Here's the product insight that made it happen.",
     date: "2026-04-28",
     substackUrl: "https://productfilmroom.substack.com",
-    graphicPath: "/graphics/ep003.png",
-    coverPath: "/covers/ep003.jpg",
+    graphicPath: "/graphics/ep003.webp",
+    coverPath: "/covers/ep003.webp",
     charts: {
       CHART1: { src: "/charts/ep003-valuation.html" },
       CHART2: { src: "/charts/ep003-venn.html" },
@@ -44,8 +44,8 @@ Brex still has extremely valuable infrastructure, software, and relationships. A
     description: "In 2025, Stripe was the default payment gateway for 73% of US eCommerce startups. The reason it dethroned PayPal comes down to one software principle applied in a way nobody had thought to try.",
     date: "2026-04-11",
     substackUrl: "https://productfilmroom.substack.com",
-    graphicPath: "/graphics/ep002.png",
-    coverPath: "/covers/ep002.jpg",
+    graphicPath: "/graphics/ep002.webp",
+    coverPath: "/covers/ep002.webp",
     charts: {
       CHART1: { src: "/charts/ep002-paymentflow.html",  height: 400 },
       CHART2: { src: "/charts/ep002-checklist.html",    height: 580 },
@@ -74,8 +74,8 @@ Takeaway: Stripe's success comes from taking an existing software principle, abs
     description: "In 2017, Instagram hit a 62% DAU/MAU ratio — one of the stickiest apps ever built. The secret wasn't technical. It was a UX decision hiding in plain sight.",
     date: "2026-04-01",
     substackUrl: "https://substack.com/home/post/p-192791954",
-    graphicPath: "/graphics/ep001.png",
-    coverPath: "/covers/ep001.jpg",
+    graphicPath: "/graphics/ep001.webp",
+    coverPath: "/covers/ep001.webp",
     charts: { CHART1: "/charts/ep001-daumau.html" },
     content: `In 2017, Instagram was one of the stickiest social media apps of all time. It reached an all-time high in daily active user to monthly active user ratio (DAU/MAU), a common metric to measure stickiness.
 [CHART1]

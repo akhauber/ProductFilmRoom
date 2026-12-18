@@ -67,7 +67,7 @@ function Artwork({ episode }) {
   if (!episode.graphicPath || missing) return null
   return (
     <figure className="episode-photo">
-      <img src={asset(episode.graphicPath)} alt={`VHS tape labelled ${episode.title}`} onError={() => setMissing(true)} />
+      <img width="1200" height="800" src={asset(episode.graphicPath)} alt={`VHS tape labelled ${episode.title}`} onError={() => setMissing(true)} />
     </figure>
   )
 }

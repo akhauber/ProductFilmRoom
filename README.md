@@ -22,6 +22,9 @@ Add an entry to the top of `src/data/episodes.js`. Its tape is drawn from that d
 spine (`spineTitle`), cover (`coverPath` or `graphicPath`, `title`, `subtitle`), back
 (`description`), and inside the lid (the first paragraph of `content`).
 
+Save artwork as WebP, about 1200px wide for `graphicPath` and 1024px for `coverPath`. The
+original PNGs are 20 times heavier and are kept only as masters.
+
 Put `[CHART1]` on its own line in `content` to place a chart, and start the closing paragraph
 with `Takeaway:` to turn it into the yellow note. New chart pages in `public/charts/` should
 link `paper.css` after their own styles to match the page.

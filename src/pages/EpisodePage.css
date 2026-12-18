@@ -59,7 +59,7 @@
   box-shadow: 0 5px 16px rgba(0, 0, 0, 0.5);
   transform: rotate(-0.8deg);
 }
-.episode-photo img { display: block; width: 100%; }
+.episode-photo img { display: block; width: 100%; height: auto; }
 .episode-photo::before,
 .episode-photo::after {
   content: '';

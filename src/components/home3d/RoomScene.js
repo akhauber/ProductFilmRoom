@@ -48,6 +48,21 @@ export default class RoomScene {
     this.bindEvents()
     this.resize()
     this.loop = this.loop.bind(this)
+  }
+
+  // Finishes the slow parts bit by bit, then starts. The page keeps the room
+  // hidden until this is done.
+  async prepare() {
+    await this.board.draw(() => this.disposed)
+    if (this.disposed) return
+    this.update(0)
+    // Best effort: if the graphics driver stalls, carry on without it
+    await Promise.race([
+      this.renderer.compileAsync(this.scene, this.camera),
+      new Promise((resolve) => setTimeout(resolve, 3000)),
+    ])
+    if (this.disposed) return
+    this.prepared = true
     this.start()
   }
 
@@ -107,7 +122,10 @@ export default class RoomScene {
   buildRoom(episodes, companies, urlFor) {
     const { scene } = this
     const mat = createMaterials()
-    const refresh = () => { this.renderer.shadowMap.needsUpdate = true }
+    const refresh = () => {
+      this.renderer.shadowMap.needsUpdate = true
+      this.start()
+    }
     scene.add(createWalls(FLOOR))
 
     // Cart, TV and two VCRs
@@ -246,7 +264,7 @@ export default class RoomScene {
   }
 
   start() {
-    if (this.frame || this.disposed || document.hidden) return
+    if (this.frame || !this.prepared || this.disposed || document.hidden) return
     this.last = performance.now()
     this.frame = requestAnimationFrame(this.loop)
   }

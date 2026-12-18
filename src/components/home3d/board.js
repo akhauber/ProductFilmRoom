@@ -432,6 +432,7 @@ export function createBoard({ items, strings, stringsNarrow, companies, episodes
   const tapeMaterial = new THREE.MeshStandardMaterial({ map: maskingTape(), alphaTest: 0.5, roughness: 0.8 })
 
   const pinned = new Map()
+  const toDraw = []
   items.forEach((item, i) => {
     const seed = i + 1
     let src
@@ -463,10 +464,15 @@ export function createBoard({ items, strings, stringsNarrow, companies, episodes
       paint[item.kind](ctx, c.width, c.height, item, seed, img)
       map.needsUpdate = true
     }
-    draw(null)
+    let picture = null
+    let drawn = false
+    toDraw.push(() => { drawn = true; draw(picture) })
     if (src) {
       const img = new Image()
-      img.onload = () => { draw(img); onChange() }
+      img.onload = () => {
+        picture = img
+        if (drawn) { draw(img); onChange() }
+      }
       img.src = urlFor(src)
     }
 
@@ -535,6 +541,19 @@ export function createBoard({ items, strings, stringsNarrow, companies, episodes
 
   return {
     group,
+    // Inking every note takes a while, so it's spread over several frames to
+    // keep the page responsive.
+    async draw(isGone) {
+      let began = performance.now()
+      for (const ink of toDraw) {
+        if (performance.now() - began > 12) {
+          await new Promise((resolve) => setTimeout(resolve))
+          if (isGone()) return
+          began = performance.now()
+        }
+        ink()
+      }
+    },
     layout(narrow) {
       const at = new Map()
       for (const [id, { node, item, drop }] of pinned) {

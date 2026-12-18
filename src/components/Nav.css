@@ -45,12 +45,15 @@
   pointer-events: none;
   animation: nav-in 500ms ease backwards;
 }
-.nav.is-over-shelf { background: none; }
+.nav.is-over-shelf,
+.nav.is-over-page { background: none; }
 .nav a { pointer-events: auto; }
 @keyframes nav-in { from { opacity: 0; } }
 
 .nav-links { display: flex; gap: 10px; }
 
+/* Scrolls away rather than covering the text */
+@media (max-width: 1060px) { .nav.is-over-page { position: absolute; } }
 @media (max-width: 860px) {
   .nav { height: 68px; padding: 0 18px; }
   .nav-links { gap: 8px; }

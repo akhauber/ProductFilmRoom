@@ -13,7 +13,7 @@ export default function Nav() {
   const links = [['Archive', '/archive']].filter(([, to]) => to !== pathname)
 
   return (
-    <nav className={`nav ${pathname === '/archive' ? 'is-over-shelf' : ''}`}>
+    <nav className={`nav ${pathname === '/archive' ? 'is-over-shelf' : ''} ${pathname.startsWith('/episode') ? 'is-over-page' : ''}`}>
       <Link to="/" className="punch-label">Home</Link>
       <div className="nav-links">
         {links.map(([label, to]) => (

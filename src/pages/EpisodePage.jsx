@@ -1,255 +1,131 @@
-import { useParams, Link } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { useState } from 'react'
 import { episodes } from '../data/episodes'
+import { accentIndex } from '../lib/accent'
 import { asset } from '../lib/asset'
+import './EpisodePage.css'
+
+// Stripe colours from the tape spines, in the same order
+const ACCENTS = ['#ff6b35', '#a78bfa', '#ffd700', '#39ff14', '#00bfff', '#ff3d8a']
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+
+const number = (ep) => String(ep.id).padStart(3, '0')
+const longDate = (iso) => {
+  const [y, m, d] = iso.split('-').map(Number)
+  return `${MONTHS[m - 1]} ${d}, ${y}`
+}
+const minutes = (text) => Math.max(1, Math.round(text.split(/\s+/).length / 230))
 
 export default function EpisodePage() {
   const { id } = useParams()
-  const episode = episodes.find(ep => ep.id === Number(id))
+  const episode = episodes.find((ep) => ep.id === Number(id))
+
+  useEffect(() => { window.scrollTo(0, 0) }, [id])
 
   if (!episode) {
     return (
-      <div style={{ padding: '120px 48px', textAlign: 'center' }}>
-        <div style={{
-          fontFamily: "'Press Start 2P', monospace",
-          fontSize: 10,
-          color: 'var(--orange)',
-          lineHeight: 1.8,
-          textTransform: 'uppercase',
-        }}>
-          EPISODE NOT FOUND
+      <div className="episode">
+        <div className="episode-page">
+          <h1>That tape isn’t on the shelf</h1>
+          <p><Link to="/archive">Back to the archive</Link></p>
         </div>
       </div>
     )
   }
 
-  const sortedEpisodes = [...episodes].sort((a, b) => a.id - b.id)
-  const currentIndex = sortedEpisodes.findIndex(ep => ep.id === episode.id)
-  const prevEp = sortedEpisodes[currentIndex - 1] || null
-  const nextEp = sortedEpisodes[currentIndex + 1] || null
+  const before = episodes.find((ep) => ep.id === episode.id - 1)
+  const after = episodes.find((ep) => ep.id === episode.id + 1)
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.3 }}
-      style={{
-        maxWidth: 720,
-        margin: '0 auto',
-        padding: '96px 48px 48px',
-      }}
-    >
-      <div style={{
-        fontFamily: "'Press Start 2P', monospace",
-        fontSize: 10,
-        color: 'var(--gold)',
-        lineHeight: 1.8,
-        textTransform: 'uppercase',
-        marginBottom: 16,
-      }}>
-        {episode.episode}
-      </div>
+    <motion.div className="episode" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
+      <article className="episode-page">
+        <header>
+          <p className="episode-meta">
+            Episode {number(episode)} <span>{longDate(episode.date)}</span> <span>{minutes(episode.content)} min read</span>
+          </p>
+          <h1>{episode.title}</h1>
+          <p className="episode-subtitle">{episode.subtitle}</p>
+        </header>
+        <Artwork key={episode.id} episode={episode} />
+        <Content episode={episode} />
+        <a className="punch-label episode-substack" href={episode.substackUrl} target="_blank" rel="noreferrer">
+          Read on Substack
+        </a>
+      </article>
 
-      <h1 style={{
-        fontFamily: "'Press Start 2P', monospace",
-        fontSize: 20,
-        color: 'var(--orange)',
-        textShadow: '0 0 10px var(--orange), 0 0 20px rgba(255,107,53,0.4)',
-        lineHeight: 1.8,
-        textTransform: 'uppercase',
-        marginBottom: 16,
-      }}>
-        {episode.title}
-      </h1>
-
-      <div style={{
-        fontFamily: "'Courier New', monospace",
-        fontSize: 14,
-        color: 'var(--text-muted)',
-        lineHeight: 1.8,
-        marginBottom: 6,
-      }}>
-        {episode.subtitle}
-      </div>
-
-      <div style={{
-        fontFamily: "'Courier New', monospace",
-        fontSize: 10,
-        color: 'rgba(167,139,250,0.45)',
-        letterSpacing: '0.08em',
-        marginBottom: 40,
-      }}>
-        {(() => {
-          const [y,m,d] = episode.date.split('-')
-          const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
-          return `${months[parseInt(m,10)-1]}. ${parseInt(d,10)}, ${y}`
-        })()}
-      </div>
-
-      <GraphicBlock episode={episode} />
-
-      <ContentRenderer content={episode.content} charts={episode.charts || {}} />
-
-      <a
-        href={episode.substackUrl}
-        target="_blank"
-        rel="noreferrer"
-        style={{
-          display: 'inline-block',
-          fontFamily: "'Press Start 2P', monospace",
-          fontSize: 8,
-          color: 'var(--orange)',
-          textDecoration: 'none',
-          textTransform: 'uppercase',
-          background: 'transparent',
-          border: '1px solid var(--orange)',
-          padding: '12px 24px',
-          lineHeight: 1.8,
-          marginBottom: 64,
-          cursor: 'pointer',
-          transition: 'background 0.12s ease, color 0.12s ease',
-        }}
-        onMouseEnter={e => {
-          e.currentTarget.style.background = 'var(--glow-orange)'
-        }}
-        onMouseLeave={e => {
-          e.currentTarget.style.background = 'transparent'
-        }}
-      >
-        {'> READ ON SUBSTACK'}
-      </a>
-
-      <div style={{
-        display: 'flex',
-        justifyContent: 'space-between',
-        gap: 16,
-        borderTop: '1px solid var(--border)',
-        paddingTop: 32,
-      }}>
-        <NavButton ep={nextEp} direction="next" />
-        <NavButton ep={prevEp} direction="prev" />
-      </div>
+      <nav className="episode-more" aria-label="More episodes">
+        {before && <Spine ep={before} label="Previous tape" />}
+        {after && <Spine ep={after} label="Next tape" />}
+      </nav>
     </motion.div>
   )
 }
 
-// Splits content on [CHARTKEY] markers and renders iframes in their place.
-function ContentRenderer({ content, charts }) {
-  const markerRe = /(\[CHART\w+\])/g
-  const parts = content.split(markerRe)
-
+function Artwork({ episode }) {
+  const [missing, setMissing] = useState(false)
+  if (!episode.graphicPath || missing) return null
   return (
-    <div style={{ marginBottom: 48 }}>
-      {parts.map((part, i) => {
-        const match = part.match(/^\[(\w+)\]$/)
-        if (match && charts[match[1]]) {
-          const chart = charts[match[1]]
-          const src   = typeof chart === 'string' ? chart : chart.src
+    <figure className="episode-photo">
+      <img src={asset(episode.graphicPath)} alt={`VHS tape labelled ${episode.title}`} onError={() => setMissing(true)} />
+    </figure>
+  )
+}
+
+// Content is plain text: blank lines split paragraphs, [CHART1] drops a chart
+// in, and a paragraph starting "Takeaway:" becomes the note at the end.
+function Content({ episode }) {
+  const charts = episode.charts || {}
+  return (
+    <div className="episode-body">
+      {episode.content.split(/(\[\w+\])|\n+/).filter((part) => part?.trim()).map((part, i) => {
+        const marker = part.match(/^\[(\w+)\]$/)
+        if (marker) {
+          const chart = charts[marker[1]]
+          // A marker with nothing behind it, such as [IMAGE], is left out
+          return chart ? <Chart key={i} src={asset(chart.src ?? chart)} title={`Chart for ${episode.title}`} /> : null
+        }
+        const takeaway = part.match(/^Takeaway:\s*(.*)$/s)
+        if (takeaway) {
           return (
-            <iframe
-              key={i}
-              src={asset(src)}
-              scrolling="no"
-              title={`chart-${match[1]}`}
-              style={{
-                width: '100%',
-                height: 200,
-                border: 'none',
-                display: 'block',
-                margin: '24px 0',
-                overflow: 'hidden',
-              }}
-              onLoad={e => {
-                try {
-                  const doc = e.target.contentDocument || e.target.contentWindow.document
-                  e.target.style.height = doc.documentElement.scrollHeight + 'px'
-                } catch (_) {}
-              }}
-            />
+            <aside key={i} className="episode-takeaway">
+              <h2>Takeaway</h2>
+              <p>{takeaway[1]}</p>
+            </aside>
           )
         }
-        // Trim leading newline that appears right after a chart block
-        const text = i > 0 ? part.replace(/^\n/, '') : part
-        return (
-          <span
-            key={i}
-            style={{
-              fontFamily: "'Courier New', monospace",
-              fontSize: 14,
-              color: 'var(--text-primary)',
-              lineHeight: 1.8,
-              whiteSpace: 'pre-wrap',
-              display: 'block',
-            }}
-          >
-            {text}
-          </span>
-        )
+        return <p key={i}>{part.trim()}</p>
       })}
     </div>
   )
 }
 
-function GraphicBlock({ episode }) {
-  const [imgError, setImgError] = useState(false)
-
-  if (episode.graphicPath && !imgError) {
-    return (
-      <img
-        src={asset(episode.graphicPath)}
-        alt={episode.title}
-        onError={() => setImgError(true)}
-        style={{ width: '70%', maxWidth: 420, display: 'block', margin: '0 auto 40px', borderRadius: 4 }}
-      />
-    )
+// Charts are small standalone pages, so the frame follows their height.
+function Chart({ src, title }) {
+  const ref = useRef(null)
+  const fit = () => {
+    const doc = ref.current?.contentDocument
+    const box = doc?.querySelector('.wrap, .pfr-wrap, .retro-wrap')
+    if (box) ref.current.style.height = `${Math.ceil(box.getBoundingClientRect().height)}px`
   }
-
-  return null
+  useEffect(() => {
+    window.addEventListener('resize', fit)
+    return () => window.removeEventListener('resize', fit)
+  }, [])
+  const onLoad = () => {
+    fit()
+    // Once more when the chart's own fonts arrive
+    ref.current?.contentDocument?.fonts?.ready.then(fit)
+  }
+  return <iframe ref={ref} className="episode-chart" src={src} title={title} scrolling="no" onLoad={onLoad} />
 }
 
-function NavButton({ ep, direction }) {
-  const isDisabled = !ep
-  const label = direction === 'prev'
-    ? ep ? `EP. ${String(ep.id).padStart(3, '0')} — ${ep.title.toUpperCase()} >` : 'PREV >'
-    : ep ? `< EP. ${String(ep.id).padStart(3, '0')} — ${ep.title.toUpperCase()}` : '< NEXT'
-
-  const baseStyle = {
-    fontFamily: "'Press Start 2P', monospace",
-    fontSize: 7,
-    textTransform: 'uppercase',
-    lineHeight: 1.8,
-    background: 'var(--bg-container)',
-    border: '1px solid var(--border)',
-    padding: '10px 16px',
-    textDecoration: 'none',
-    display: 'inline-block',
-    maxWidth: '45%',
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-    color: isDisabled ? 'var(--text-muted)' : 'var(--text-primary)',
-    cursor: isDisabled ? 'default' : 'pointer',
-  }
-
-  if (isDisabled) {
-    return <div style={baseStyle}>{label}</div>
-  }
-
+function Spine({ ep, label }) {
   return (
-    <Link
-      to={`/episode/${ep.id}`}
-      style={baseStyle}
-      onMouseEnter={e => {
-        e.currentTarget.style.borderColor = 'var(--green)'
-        e.currentTarget.style.boxShadow = '0 0 8px var(--glow-green)'
-      }}
-      onMouseLeave={e => {
-        e.currentTarget.style.borderColor = 'var(--border)'
-        e.currentTarget.style.boxShadow = 'none'
-      }}
-    >
-      {label}
+    <Link to={`/episode/${ep.id}`} className="episode-spine" style={{ '--stripe': ACCENTS[accentIndex(ep)] }}>
+      <small>{label}</small>
+      <strong>{ep.spineTitle || ep.title}</strong>
+      <span>{number(ep)}</span>
     </Link>
   )
 }

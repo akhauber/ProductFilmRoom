@@ -22,6 +22,10 @@ Add an entry to the top of `src/data/episodes.js`. Its tape is drawn from that d
 spine (`spineTitle`), cover (`coverPath` or `graphicPath`, `title`, `subtitle`), back
 (`description`), and inside the lid (the first paragraph of `content`).
 
+Put `[CHART1]` on its own line in `content` to place a chart, and start the closing paragraph
+with `Takeaway:` to turn it into the yellow note. New chart pages in `public/charts/` should
+link `paper.css` after their own styles to pick up the paper look.
+
 ## The 3D home page
 
 `src/components/home3d/`

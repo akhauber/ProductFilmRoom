@@ -1,0 +1,84 @@
+/* Shared look for the episode charts: ink on graph paper, readable type.
+   Loaded after each chart's own styles, which set only its layout. */
+@import url('https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap');
+
+html, body { background: transparent; }
+.scanlines, .bar-pixels, .code-block::before { display: none; }
+
+.wrap, .pfr-wrap, .retro-wrap {
+  min-height: 0;
+  padding: 28px 26px 20px;
+  color: #2b251e;
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+  background:
+    linear-gradient(rgba(70, 110, 150, 0.1) 1px, transparent 1px) 0 0 / 20px 20px,
+    linear-gradient(90deg, rgba(70, 110, 150, 0.1) 1px, transparent 1px) 0 0 / 20px 20px,
+    #fbf7ec;
+  border: 1px solid #d9ccae;
+}
+.title, .pfr-title, .retro-title {
+  font: 400 23px/1.25 'Permanent Marker', cursive;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #2b251e;
+  margin-bottom: 6px;
+}
+.subtitle, .retro-sub { font: 400 15px/1.5 'Helvetica Neue', Arial, sans-serif; letter-spacing: 0; color: #5f5445; margin-bottom: 22px; }
+.footer, .pfr-footer, .retro-footer { font: 400 12px/1.4 'Helvetica Neue', Arial, sans-serif; letter-spacing: 0; color: #786b58; }
+
+/* Valuations */
+.legend-item { font: 700 14px/1 'Helvetica Neue', Arial, sans-serif; }
+
+/* Venn */
+svg text { font: 400 13px 'Helvetica Neue', Arial, sans-serif; }
+svg text[font-size='10'] { font-size: 12.5px; font-weight: 700; }
+svg text[font-size='13'] { font: 400 21px 'Permanent Marker', cursive; }
+
+/* Stickiness bars */
+.bar-label { width: 104px; min-width: 104px; font: 700 13px/1.3 'Helvetica Neue', Arial, sans-serif; }
+.bar-label .year { font-size: 12px; font-weight: 400; }
+.bar-pct { font: 700 13px/1 'Helvetica Neue', Arial, sans-serif; text-shadow: none; }
+
+/* Setup checklist */
+.cols { margin-top: 22px; }
+.col-head { font: 700 16px/1.2 'Helvetica Neue', Arial, sans-serif; letter-spacing: 0; }
+.check-item, .ghost-item { min-height: 52px; padding: 8px 10px; }
+.check-title { font: 600 13px/1.35 'Helvetica Neue', Arial, sans-serif; }
+.check-tag { font: 600 12px/1.3 'Helvetica Neue', Arial, sans-serif; }
+.ghost-title { font: italic 400 13px/1.35 'Helvetica Neue', Arial, sans-serif; text-align: center; }
+.summary-label { font: 600 13px/1.3 'Helvetica Neue', Arial, sans-serif; margin-bottom: 6px; }
+.summary-val { font: 400 27px/1.2 'Permanent Marker', cursive; }
+
+/* Payment flow */
+.pfr-title { margin-bottom: 24px; }
+.row-label { font: 700 15px/1.2 'Helvetica Neue', Arial, sans-serif; letter-spacing: 0; }
+.flow-scroll { padding-bottom: 10px; }
+.h-step-label, .h-step.internal-pp .h-step-label, .h-step.internal-st .h-step-label { font: 600 12.5px/1.35 'Helvetica Neue', Arial, sans-serif !important; }
+.h-badge { font: 700 11px/1.2 'Helvetica Neue', Arial, sans-serif; letter-spacing: 0; }
+.h-cite { font: italic 400 11.5px/1.3 'Helvetica Neue', Arial, sans-serif; }
+
+/* Code */
+.col-label { font: 700 13px/1.3 'Helvetica Neue', Arial, sans-serif; letter-spacing: 0; }
+.code-line { font-size: 14px; line-height: 1.75; }
+.line-num { font-size: 12px; width: 22px; }
+
+@media (max-width: 520px) {
+  .wrap, .pfr-wrap, .retro-wrap { padding: 22px 14px 16px; }
+  .title, .pfr-title, .retro-title { font-size: 20px; }
+  .wrap { overflow-x: auto; }
+  svg[viewBox='0 0 700 460'] { min-width: 560px; }
+  .cols, .summary-row { gap: 10px; }
+  .check-item { flex-wrap: wrap; gap: 4px 8px; }
+  .checkbox { display: none; }
+  .check-item, .ghost-item { min-height: 84px; padding: 8px; }
+  .check-title { flex-basis: 100%; }
+  .bar-label { width: 88px; min-width: 88px; }
+  .summary-val { font-size: 21px; }
+}
+
+/* All the steps stay in view, running on to a second line if they need to */
+.steps-strip { min-width: 0; flex-wrap: wrap; row-gap: 10px; }
+.h-step { flex: 1 1 112px; min-width: 112px; max-width: 168px; padding: 10px 8px; }
+.h-step span:not([class]), .h-step [style*='font-size'] { font: 400 11.5px/1.35 'Helvetica Neue', Arial, sans-serif !important; }
+.h-step.internal-pp span { color: #0b5c93 !important; }
+.h-step.internal-st span { color: #4338a8 !important; }

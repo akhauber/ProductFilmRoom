@@ -3,7 +3,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
 * { box-sizing: border-box; margin: 0; padding: 0; }
 .wrap {
-  background: #1a0a2e;
+  background: #fbf7ec;
   padding: 28px 24px 32px;
   position: relative;
   overflow: hidden;
@@ -20,7 +20,7 @@
 .title {
   font-family: 'Press Start 2P', monospace;
   font-size: 13px;
-  color: #ff6b35;
+  color: #b8431a;
   text-align: center;
   text-transform: uppercase;
   letter-spacing: 1px;
@@ -29,7 +29,7 @@
 .subtitle {
   font-family: 'Courier New', monospace;
   font-size: 13px;
-  color: #a78bfa;
+  color: #5f5445;
   text-align: center;
   margin-bottom: 20px;
 }
@@ -61,7 +61,7 @@
 .footer {
   font-family: 'Courier New', monospace;
   font-size: 9px;
-  color: #4a2d8a;
+  color: #c3b491;
   text-align: center;
   letter-spacing: 1px;
   margin-top: 16px;
@@ -69,6 +69,7 @@
   z-index: 2;
 }
 </style>
+<link rel="stylesheet" href="paper.css">
 
 <div class="wrap">
   <div class="scanlines"></div>
@@ -76,12 +77,12 @@
   <div class="subtitle">Brex vs Ramp — 2018 to 2025</div>
   <div class="legend">
     <div class="legend-item">
-      <div class="legend-dot" style="background:#ff6b35;"></div>
-      <span style="color:#ff6b35;">BREX</span>
+      <div class="legend-dot" style="background:#b8431a;"></div>
+      <span style="color:#b8431a;">BREX</span>
     </div>
     <div class="legend-item">
-      <div class="legend-dot" style="background:#00c2a8;"></div>
-      <span style="color:#00c2a8;">RAMP</span>
+      <div class="legend-dot" style="background:#0b6e63;"></div>
+      <span style="color:#0b6e63;">RAMP</span>
     </div>
   </div>
   <div class="chart-area">
@@ -120,11 +121,11 @@ new Chart(document.getElementById('valChart'), {
       {
         label: 'Brex',
         data: brexPoints,
-        borderColor: '#ff6b35',
-        backgroundColor: '#ff6b35',
+        borderColor: '#b8431a',
+        backgroundColor: '#b8431a',
         borderWidth: 2.5,
-        pointBackgroundColor: '#ff6b35',
-        pointBorderColor: '#1a0a2e',
+        pointBackgroundColor: '#b8431a',
+        pointBorderColor: '#fbf7ec',
         pointBorderWidth: 2,
         pointRadius: 5,
         pointHoverRadius: 7,
@@ -135,11 +136,11 @@ new Chart(document.getElementById('valChart'), {
       {
         label: 'Ramp',
         data: rampPoints,
-        borderColor: '#00c2a8',
-        backgroundColor: '#00c2a8',
+        borderColor: '#0b6e63',
+        backgroundColor: '#0b6e63',
         borderWidth: 2.5,
-        pointBackgroundColor: '#00c2a8',
-        pointBorderColor: '#1a0a2e',
+        pointBackgroundColor: '#0b6e63',
+        pointBorderColor: '#fbf7ec',
         pointBorderWidth: 2,
         pointRadius: 5,
         pointHoverRadius: 7,
@@ -156,13 +157,13 @@ new Chart(document.getElementById('valChart'), {
     plugins: {
       legend: { display: false },
       tooltip: {
-        backgroundColor: '#2d1b5e',
-        borderColor: '#4a2d8a',
+        backgroundColor: '#eee4cd',
+        borderColor: '#c3b491',
         borderWidth: 1,
-        titleColor: '#e2d9f3',
-        bodyColor: '#a78bfa',
-        titleFont: { family: "'Press Start 2P', monospace", size: 7 },
-        bodyFont: { family: "'Courier New', monospace", size: 11 },
+        titleColor: '#2b251e',
+        bodyColor: '#5f5445',
+        titleFont: { family: "'Helvetica Neue', Arial, sans-serif", size: 14 },
+        bodyFont: { family: "'Helvetica Neue', Arial, sans-serif", size: 13 },
         callbacks: {
           title: items => items[0].dataset.label,
           label: ctx => ' $' + ctx.parsed.y + 'B  (' + Math.round(ctx.parsed.x) + ')'
@@ -175,24 +176,24 @@ new Chart(document.getElementById('valChart'), {
         min: 2017.5,
         max: 2026.2,
         ticks: {
-          color: '#a78bfa',
-          font: { family: "'Press Start 2P', monospace", size: 9 },
+          color: '#5f5445',
+          font: { family: "'Helvetica Neue', Arial, sans-serif", size: 13 },
           stepSize: 1,
           callback: v => Number.isInteger(v) ? String(v) : '',
           maxRotation: 0,
-          autoSkip: false,
+          autoSkip: true, autoSkipPadding: 10,
         },
-        grid: { color: 'rgba(74,45,138,0.3)' },
-        border: { color: '#4a2d8a' }
+        grid: { color: 'rgba(60,45,25,0.14)' },
+        border: { color: '#c3b491' }
       },
       y: {
         ticks: {
-          color: '#a78bfa',
-          font: { family: "'Press Start 2P', monospace", size: 9 },
+          color: '#5f5445',
+          font: { family: "'Helvetica Neue', Arial, sans-serif", size: 13 },
           callback: v => '$' + v + 'B'
         },
-        grid: { color: 'rgba(74,45,138,0.3)' },
-        border: { color: '#4a2d8a' },
+        grid: { color: 'rgba(60,45,25,0.14)' },
+        border: { color: '#c3b491' },
         min: 0,
         max: 36,
       }

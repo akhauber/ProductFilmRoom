@@ -78,7 +78,7 @@
 .shelf-layouts {
   position: absolute;
   top: 27px;
-  right: 148px; /* leaves room for About */
+  right: 40px;
   display: flex;
   gap: 3px;
   z-index: 1;

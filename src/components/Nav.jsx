@@ -7,8 +7,11 @@ export default function Nav() {
   const { pathname } = useLocation()
   if (pathname === '/') return null
 
-  // The tapes are already the archive, so it doesn't link to itself there
-  const links = [['Archive', '/archive'], ['About', '/about']].filter(([, to]) => !(to === '/archive' && pathname === to))
+  // About is vaulted: the page and its route still exist, but nothing links to
+  // it. To bring it back, add ['About', '/about'] here and set the `right` of
+  // .shelf-layouts in ArchiveShelf.css to 148px.
+  // The tapes are already the archive, so it doesn't link to itself there.
+  const links = [['Archive', '/archive']].filter(([, to]) => to !== pathname)
 
   return (
     <nav className={`nav ${pathname === '/archive' ? 'is-over-shelf' : ''}`}>

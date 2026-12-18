@@ -3,15 +3,13 @@ import * as THREE from 'three'
 // The film-study wall: logos, photos and handwriting, pinned up and joined
 // with string. What goes where is listed in src/data/board.js.
 const PX = 400 // texture pixels per unit of paper
-const MARKER = "'Permanent Marker', cursive"
-const PEN = "'Reenie Beanie', 'Permanent Marker', cursive"
 const INK = '#1b1d2e'
 const RED = '#b3201c' // circles, underlines and arrows only; words are always INK
 const PINS = ['#d8302a', '#f0b41c', '#2f6fd0', '#2f9a48', '#f1ebda', '#ff6b35']
 
 const SIZES = {
   logo: [0.66, 0.66], photo: [0.8, 0.92], sticky: [0.76, 0.76], card: [1.0, 0.62], torn: [0.8, 0.96], play: [1.0, 0.72],
-  motto: [1, 0.7], hero: [0.88, 1.02], arrow: [0.6, 0.36],
+  motto: [1, 0.7], hero: [0.88, 1.02], page: [0.8, 1.04], arrow: [0.6, 0.36],
 }
 
 function sr(seed) {
@@ -20,23 +18,130 @@ function sr(seed) {
 }
 
 // ── Drawing by hand ─────────────────────────────────────────────────────────
-function write(ctx, text, x, y, maxWidth, size, font, color, tilt = 0) {
-  let s = size
-  ctx.font = `${s}px ${font}`
-  while (ctx.measureText(text).width > maxWidth && s > 12) {
-    s -= 2
-    ctx.font = `${s}px ${font}`
+// Whatever was lying around when the note was written.
+//   size   evens out fonts that run small or large
+//   dry    how much the ink skips; `fade` how far it has paled
+const PENS = {
+  marker: { font: "'Permanent Marker'", color: INK, size: 1, dry: 0.35, fade: 0.08 },
+  dying: { font: "'Permanent Marker'", color: '#2a2a38', size: 1, dry: 1, fade: 0.3 },
+  felt: { font: "'Covered By Your Grace'", color: '#20202c', size: 1.3, dry: 0.25, fade: 0.1 },
+  scratchy: { font: "'Rock Salt'", color: '#22222e', size: 0.74, dry: 0.5, fade: 0.14 },
+  biro: { font: "'Reenie Beanie'", color: '#22397e', size: 1.25, dry: 0.5, fade: 0.1, thick: 1.4 },
+  cursive: { font: "'Nothing You Could Do'", color: '#1f2f66', size: 0.86, dry: 0.4, fade: 0.14, thick: 1.6 },
+  pencil: { font: "'Reenie Beanie'", color: '#55535a', size: 1.25, dry: 0.75, fade: 0.28, thick: 1.6 },
+}
+
+const seedOf = (text, x, y) => [...text].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 9973, Math.round(x + y * 3) % 997)
+
+// Draws on a spare canvas, wears the ink away, then lays it on the paper.
+function inked(ctx, pen, seed, fade, draw) {
+  const { width, height } = ctx.canvas
+  const layer = document.createElement('canvas')
+  layer.width = width
+  layer.height = height
+  const l = layer.getContext('2d')
+  l.fillStyle = l.strokeStyle = pen.color
+  l.lineCap = l.lineJoin = 'round'
+  draw(l)
+  l.globalCompositeOperation = 'destination-out'
+  // Dry streaks along the direction of writing
+  for (let i = 0; i < 150 * pen.dry; i++) {
+    l.strokeStyle = `rgba(0,0,0,${0.25 + sr(seed + i) * 0.6})`
+    l.lineWidth = 0.6 + sr(seed + i * 3) * 1.5
+    const x = sr(seed + i * 7) * width
+    const y = sr(seed + i * 11) * height
+    l.beginPath()
+    l.moveTo(x, y)
+    l.lineTo(x + 18 + sr(seed + i * 13) * 80, y + (sr(seed + i * 17) - 0.6) * 14)
+    l.stroke()
+  }
+  // Paper grain the ink never reached
+  for (let i = 0; i < 2600 * pen.dry; i++) {
+    l.fillStyle = `rgba(0,0,0,${0.3 + sr(seed + i * 5) * 0.6})`
+    l.fillRect(sr(seed + i * 1.7) * width, sr(seed + i * 2.3) * height, 1.6, 1.6)
+  }
+  // Uneven pressure: whole patches paler than others
+  for (let i = 0; i < 5; i++) {
+    const x = sr(seed + i * 19) * width
+    const y = sr(seed + i * 23) * height
+    const g = l.createRadialGradient(x, y, 0, x, y, width * 0.32)
+    g.addColorStop(0, `rgba(0,0,0,${0.12 + pen.dry * 0.3 + fade * 0.4})`)
+    g.addColorStop(1, 'rgba(0,0,0,0)')
+    l.fillStyle = g
+    l.fillRect(0, 0, width, height)
   }
   ctx.save()
-  ctx.translate(x, y)
-  ctx.rotate(tilt)
-  ctx.fillStyle = color
-  ctx.textAlign = 'center'
-  ctx.textBaseline = 'middle'
-  ctx.fillText(text, 0, 0)
-  const { width } = ctx.measureText(text)
+  ctx.globalAlpha = Math.max(0.12, 1 - pen.fade - fade)
+  ctx.drawImage(layer, 0, 0)
   ctx.restore()
+}
+
+// Writes a line one letter at a time, since nobody's letters match.
+function write(ctx, text, x, y, maxWidth, size, penName, tilt = 0, fade = 0) {
+  const pen = PENS[penName]
+  const seed = seedOf(text, x, y)
+  let s = size * pen.size
+  const font = () => `${s}px ${pen.font}, 'Permanent Marker', cursive`
+  ctx.font = font()
+  while (ctx.measureText(text).width > maxWidth && s > 12) {
+    s -= 2
+    ctx.font = font()
+  }
+  const { width } = ctx.measureText(text)
+  inked(ctx, pen, seed, fade, (l) => {
+    l.font = font()
+    l.textBaseline = 'middle'
+    l.translate(x, y)
+    l.rotate(tilt)
+    const drift = (sr(seed + 2) - 0.5) * s * 0.16 // lines climb or sag
+    for (let i = 0; i < text.length; i++) {
+      const at = l.measureText(text.slice(0, i)).width - width / 2
+      const n = seed + i * 4.7
+      l.save()
+      l.translate(at + (sr(n) - 0.5) * s * 0.05, Math.sin(i * 0.9 + seed) * s * 0.025 + (sr(n + 1) - 0.5) * s * 0.09 + drift * (i / text.length - 0.5) * 2)
+      l.rotate((sr(n + 2) - 0.5) * 0.14)
+      const grow = 0.93 + sr(n + 3) * 0.15
+      l.scale(grow * (0.96 + sr(n + 4) * 0.08), grow)
+      l.fillText(text[i], 0, 0)
+      if (pen.thick) {
+        l.lineWidth = pen.thick
+        l.strokeText(text[i], 0, 0)
+      }
+      l.restore()
+    }
+  })
   return { width, size: s }
+}
+
+// Handwriting too quick to read: loops and humps broken into words
+function scrawl(ctx, x, y, width, height, penName, seed, fade = 0) {
+  inked(ctx, PENS[penName], seed, fade, (l) => {
+    l.lineWidth = penName === 'marker' ? 6 : 3
+    let at = x
+    let word = 0
+    const end = x + width
+    while (at < end - height) {
+      const letters = 2 + Math.floor(sr(seed + word * 3) * 7)
+      l.beginPath()
+      l.moveTo(at, y)
+      for (let i = 0; i < letters && at < end; i++) {
+        const n = seed + word * 31 + i * 5
+        const step = height * (0.3 + sr(n) * 0.3)
+        const kind = sr(n + 1)
+        const up = height * (kind > 0.8 ? 1 : 0.34 + sr(n + 2) * 0.2)
+        const base = y + (sr(n + 3) - 0.5) * height * 0.14
+        if (kind < 0.12) l.bezierCurveTo(at + step, y, at + step, y + height * 0.8, at + step * 0.2, y + height * 0.6)
+        else if (kind > 0.8) l.bezierCurveTo(at + step * 1.3, y - up * 0.5, at + step * 0.5, y - up * 1.25, at + step * 0.4, y - up * 0.1)
+        else l.bezierCurveTo(at + step * 0.2, y - up, at + step * 0.8, y - up, at + step * 0.7, base)
+        l.lineTo(at + step, base)
+        at += step
+      }
+      l.lineTo(at + height * 0.25, y - height * 0.05)
+      l.stroke()
+      at += height * (0.6 + sr(seed + word * 7) * 0.4)
+      word++
+    }
+  })
 }
 
 // A pen line that wavers a little and goes over itself
@@ -141,7 +246,7 @@ const paint = {
     shine.addColorStop(0.45, 'rgba(255,255,255,0)')
     ctx.fillStyle = shine
     ctx.fillRect(m, m, w - m * 2, ph)
-    write(ctx, item.caption, w / 2, h * 0.88, w * 0.86, 50, MARKER, INK, -0.02)
+    write(ctx, item.caption, w / 2, h * 0.88, w * 0.8, 54, 'felt', -0.03)
     age(ctx, w, h, 0.18)
   },
 
@@ -150,14 +255,16 @@ const paint = {
     // The gummed strip sits flat and a touch darker
     ctx.fillStyle = 'rgba(80,40,0,0.08)'
     ctx.fillRect(0, 0, w, h * 0.17)
-    const { lines } = item
-    const gap = (h * 0.76) / lines.length
+    const { lines, hand = 'marker', small = 'biro' } = item
+    const rows = lines.length + (item.scrawl ?? 0) * 0.6
+    const gap = (h * 0.76) / rows
     lines.forEach((line, i) => {
       const y = h * 0.2 + gap * (i + 0.5)
-      const small = lines.length > 2 && i === lines.length - 1 && item.circle !== i && line === line.toLowerCase()
-      const made = write(ctx, line, w / 2, y, w * (item.circle === i ? 0.72 : 0.86), small ? 88 : 84, small ? PEN : MARKER, INK, (sr(seed + i) - 0.5) * 0.07)
-      if (item.circle === i) ring(ctx, w / 2, y, made.width / 2 + 16, made.size * 0.62, RED, 5, seed)
+      const minor = lines.length > 2 && i === lines.length - 1 && item.circle !== i && line === line.toLowerCase()
+      const made = write(ctx, line, w / 2 + (sr(seed + i * 9) - 0.5) * w * 0.07, y, w * (item.circle === i ? 0.62 : 0.84), item.circle === i ? 66 : 84, minor ? small : hand, (sr(seed + i) - 0.5) * 0.13, minor ? 0.1 : 0)
+      if (item.circle === i) ring(ctx, w / 2, y, made.width / 2 + 16, gap * 0.58, RED, 5, seed)
     })
+    for (let i = 0; i < (item.scrawl ?? 0); i++) scrawl(ctx, w * 0.12, h * 0.2 + gap * (lines.length + 0.45 + i * 0.6), w * (0.74 - i * 0.2), 30, small, seed * 7 + i)
     age(ctx, w, h, 0.14)
   },
 
@@ -168,9 +275,11 @@ const paint = {
     ctx.fillStyle = 'rgba(60,100,170,0.3)'
     for (let y = h * 0.41; y < h; y += h * 0.16) ctx.fillRect(0, y, w, 1.6)
     const [big, ...rest] = item.lines
-    const made = write(ctx, big, w / 2, h * 0.42, w * 0.9, 76, MARKER, INK, -0.02)
+    const { hand = 'marker', small = 'biro' } = item
+    const made = write(ctx, big, w / 2, h * 0.42, w * 0.88, 76, hand, -0.03)
     stroke(ctx, Array.from({ length: 9 }, (_, i) => [w / 2 - made.width / 2 + (i / 8) * made.width, h * 0.57 + Math.sin(i * 1.3) * 2]), RED, 5, seed)
-    rest.forEach((line, i) => write(ctx, line, w / 2, h * (0.77 + i * 0.16), w * 0.92, 92, PEN, INK, -0.015))
+    rest.forEach((line, i) => write(ctx, line, w * 0.47, h * (0.75 + i * 0.16), w * 0.84, 84, small, 0.015))
+    for (let i = 0; i < (item.scrawl ?? 0); i++) scrawl(ctx, w * 0.07, h * (0.8 + (rest.length + i - (rest.length ? 0.9 : 0)) * 0.13), w * (0.8 - i * 0.25), 26, small, seed * 7 + i, 0.15)
     age(ctx, w, h, 0.2)
   },
 
@@ -181,10 +290,13 @@ const paint = {
     ctx.fillStyle = 'rgba(190,50,50,0.5)'
     ctx.fillRect(w * 0.1, 0, 2, h)
     const [a, b, ...rest] = item.lines
-    write(ctx, a, w * 0.53, h * 0.26, w * 0.8, 72, MARKER, INK, -0.03)
-    const made = write(ctx, b, w * 0.53, h * 0.44, w * 0.8, 72, MARKER, INK, -0.02)
-    stroke(ctx, Array.from({ length: 8 }, (_, i) => [w * 0.53 - made.width / 2 + (i / 7) * made.width, h * 0.535 + Math.sin(i) * 2]), RED, 5, seed)
-    rest.forEach((line, i) => write(ctx, line, w * 0.53, h * (0.665 + i * 0.16), w * 0.84, 88, PEN, INK, -0.02))
+    const { hand = 'marker', small = 'biro' } = item
+    write(ctx, a, w * 0.53, h * 0.24, w * 0.78, 72, hand, -0.04)
+    const made = write(ctx, b, w * 0.55, h * 0.41, w * 0.78, 72, hand, -0.02)
+    stroke(ctx, Array.from({ length: 8 }, (_, i) => [w * 0.55 - made.width / 2 + (i / 7) * made.width, h * 0.505 + Math.sin(i) * 2]), RED, 5, seed)
+    rest.forEach((line, i) => write(ctx, line, w * 0.52, h * (0.61 + i * 0.12), w * 0.78, 72, small, -0.03, 0.06))
+    const from = 0.61 + rest.length * 0.12
+    for (let i = 0; i < (item.scrawl ?? 0); i++) scrawl(ctx, w * 0.15, h * (from + i * 0.1), w * (0.76 - sr(seed + i) * 0.28), 28, small, seed * 7 + i, i * 0.12)
     age(ctx, w, h, 0.2)
   },
 
@@ -226,7 +338,8 @@ const paint = {
     mark(w * 0.77, h * 0.38, false)
     arrow([[cx + 18, h * 0.69], [w * 0.64, h * 0.56], [cx + 34, h * 0.3]])
     arrow([[w * 0.23, h * 0.55], [w * 0.31, h * 0.45], [w * 0.4, h * 0.36]])
-    write(ctx, '7 SECONDS OR LESS', cx, h * 0.9, w * 0.86, 60, MARKER, INK, -0.01)
+    write(ctx, '7 seconds or less', cx, h * 0.9, w * 0.8, 66, 'felt', -0.02)
+    scrawl(ctx, w * 0.7, h * 0.72, w * 0.22, 20, 'pencil', seed)
     age(ctx, w, h, 0.2)
   },
 }
@@ -234,18 +347,40 @@ const paint = {
 Object.assign(paint, {
   motto(ctx, w, h, item, seed) {
     sheet(ctx, w, h, item.paper ?? '#efe8d6', seed, true)
-    const { lines } = item
+    const { lines, hand = 'marker' } = item
     const gap = (h * 0.8) / lines.length
     lines.forEach((line, i) => {
       const loud = line === line.toUpperCase()
       const y = h * 0.1 + gap * (i + 0.5)
-      const made = write(ctx, line, w / 2, y, w * 0.86, loud ? gap * 0.98 : gap * 0.8, MARKER, INK, (sr(seed + i) - 0.5) * 0.035)
+      const made = write(ctx, line, w / 2, y, w * 0.86, loud ? gap * 0.98 : gap * 0.8, hand, (sr(seed + i) - 0.5) * 0.07)
       if (item.underline === i) {
         const under = y + made.size * 0.46
         stroke(ctx, Array.from({ length: 9 }, (_, k) => [w / 2 - made.width / 2 + (k / 8) * made.width, under + Math.sin(k * 1.4) * 2]), RED, 6, seed)
       }
     })
     age(ctx, w, h, 0.24)
+  },
+
+  // A page of notes written in a hurry: only a word or two comes out
+  page(ctx, w, h, item, seed) {
+    sheet(ctx, w, h, '#ece7d8', seed, true)
+    ctx.fillStyle = 'rgba(60,100,170,0.26)'
+    for (let y = h * 0.16; y < h; y += h * 0.085) ctx.fillRect(0, y, w, 1.6)
+    for (const y of [0.1, 0.5, 0.88]) {
+      ctx.fillStyle = 'rgba(40,24,10,0.75)'
+      ctx.beginPath()
+      ctx.arc(w * 0.05, h * y, 7, 0, 7)
+      ctx.fill()
+    }
+    for (let i = 0; i < 9; i++) {
+      if (i === 3 || i === 4) continue
+      scrawl(ctx, w * (0.13 + sr(seed + i) * 0.05), h * (0.15 + i * 0.085), w * (0.6 + sr(seed + i * 3) * 0.2), 28, i > 5 ? 'pencil' : 'biro', seed * 11 + i, i * 0.03)
+    }
+    const made = write(ctx, item.lines[0], w * 0.5, h * 0.445, w * 0.7, 84, 'cursive', -0.05)
+    ring(ctx, w * 0.5, h * 0.44, made.width / 2 + 20, 42, RED, 4, seed)
+    // Second thoughts
+    stroke(ctx, Array.from({ length: 14 }, (_, i) => [w * (0.2 + i * 0.03), h * 0.655 + (i % 2 ? 11 : -11)]), '#22397e', 4, seed)
+    age(ctx, w, h, 0.22)
   },
 
   // Points both ways: each has something to say to the other
@@ -277,7 +412,7 @@ Object.assign(paint, {
     shine.addColorStop(0.45, 'rgba(255,255,255,0)')
     ctx.fillStyle = shine
     ctx.fillRect(m, m, pw, ph)
-    if (item.caption) write(ctx, item.caption, w / 2, h * 0.885, w * 0.7, 62, MARKER, INK, -0.03)
+    if (item.caption) write(ctx, item.caption, w / 2, h * 0.885, w * 0.7, 62, 'felt', -0.03)
     age(ctx, w, h, 0.18)
   },
 })
